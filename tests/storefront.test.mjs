@@ -21,6 +21,10 @@ const phone = await load("utils/libyanPhone.ts");
 const api = await load("services/apiClient.ts");
 const { default: Gallery } = await load("Components/products/ProductImageGallery.tsx");
 
+const orders = await load("services/orderApi.ts");
+const billing = await load("services/subscriptionApi.ts");
+const token = async () => "test-user";
+
 function storage(t) {
     const data = new Map();
     globalThis.window = { localStorage: {
@@ -155,4 +159,51 @@ test("server errors hide internal details in the displayed message", async t => 
         assert.doesNotMatch(error.message, /private details/);
         return true;
     });
+});
+
+test("a refund retry uses the original key, then a later action gets a new one", async t => {
+    const keys = [];
+    t.mock.method(globalThis, "fetch", async (_, options) => {
+        keys.push(options.headers.get("Idempotency-Key"));
+        if (keys.length === 1) throw new Error("response lost");
+        return Response.json({ id: 21 });
+    });
+    const refund = () => orders.updatePaymentStatus(token, 2, 21, "Refunded");
+    await assert.rejects(refund(), { status: 0 });
+    await refund();
+    await refund();
+    assert.match(keys[0], /^[a-f0-9-]{36}$/);
+    assert.equal(keys[0], keys[1]);
+    assert.notEqual(keys[1], keys[2]);
+});
+
+test("billing, proof submission and payment reviews use separate keys", async t => {
+    const keys = [];
+    t.mock.method(globalThis, "fetch", async (_, options) => {
+        keys.push(options.headers.get("Idempotency-Key"));
+        return Response.json({});
+    });
+    await billing.startSubscriptionPayment(token, 2, "Yearly", "EzonePay");
+    await billing.submitSubscriptionBankTransferProof(token, 2, "Yearly", new File(["proof"], "proof.pdf"));
+    await billing.reviewSubscriptionPayment(token, 11, "approve");
+    await orders.approveBankTransferPayment(token, 2, 21);
+    await orders.rejectBankTransferPayment(token, 2, 22);
+    assert.ok(keys.every(key => key && key.length === 36));
+    assert.equal(new Set(keys).size, 5);
+});
+
+test("double clicks on one payment share a key while other merchants remain isolated", async t => {
+    const keys = [];
+    let release;
+    const wait = new Promise(resolve => { release = resolve; });
+    t.mock.method(globalThis, "fetch", async (url, options) => {
+        keys.push([url, options.headers.get("Idempotency-Key")]);
+        if (keys.length === 3) release();
+        await wait;
+        return Response.json({});
+    });
+    await Promise.all([2, 2, 3].map(id => billing.startSubscriptionPayment(token, id, "Yearly", "EzonePay")));
+    const sameShop = keys.filter(([url]) => url.includes("/merchants/2/"));
+    assert.equal(sameShop[0][1], sameShop[1][1]);
+    assert.equal(new Set(keys.map(([, key]) => key)).size, 2);
 });

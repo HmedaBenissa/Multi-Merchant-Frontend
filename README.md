@@ -26,6 +26,24 @@ Vite embeds these values in browser assets. Keep private keys, provider tokens a
 
 Open `/sign-in` to access the merchant dashboard. Create a shop at `/onboarding/store`, add a product at `/products`, and preview your design at `/store/preview`. A published shop is available at `/store/<merchantSlug>`.
 
+## System design
+
+```mermaid
+flowchart TD
+    UI["React storefront and merchant dashboard"] --> Auth["Clerk session"]
+    UI --> Cart["Merchant-scoped cart"]
+    UI --> Pay["Payment action"]
+    Pay --> Keys["Session retry keys"]
+    Keys --> Client["Typed API client"]
+    Auth -->|"Access token"| Client
+    Client -->|"HTTPS"| API["Commerce API"]
+    API --> DB[("PostgreSQL")]
+    DB --> Worker["Orders worker"]
+    Worker --> Mail["Customer email"]
+```
+
+The dashboard sends a UUID in `Idempotency-Key` for each financial action. The API client reuses it across double clicks, network errors and server failures. A successful response clears the attempt. The client stores a request digest and key in session storage, with an in-memory fallback when storage is blocked. Use HTTPS or localhost for the Web Crypto API. Deploy this client before the backend begins requiring payment keys.
+
 ## Code map
 
 | Path | Responsibility |
