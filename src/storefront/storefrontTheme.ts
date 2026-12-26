@@ -101,7 +101,7 @@ function asNumber(
         : fallback;
 }
 
-function useCurrentModernDefault(
+function resolveModernDefault(
     value: unknown,
     fallback: string,
     preset: StorefrontThemePreset | null,
@@ -244,7 +244,7 @@ export function normalizeThemeSettings(
                   : defaults.mode,
         colors: {
             background: asString(
-                useCurrentModernDefault(
+                resolveModernDefault(
                     colors.background,
                     defaults.colors.background,
                     preset,
@@ -253,7 +253,7 @@ export function normalizeThemeSettings(
                 defaults.colors.background,
             ),
             surface: asString(
-                useCurrentModernDefault(
+                resolveModernDefault(
                     colors.surface,
                     defaults.colors.surface,
                     preset,
@@ -266,7 +266,7 @@ export function normalizeThemeSettings(
                 defaults.colors.elevated,
             ),
             primary: asString(
-                useCurrentModernDefault(
+                resolveModernDefault(
                     colors.primary,
                     defaults.colors.primary,
                     preset,
@@ -275,7 +275,7 @@ export function normalizeThemeSettings(
                 defaults.colors.primary,
             ),
             primaryContrast: asString(
-                useCurrentModernDefault(
+                resolveModernDefault(
                     colors.primaryContrast,
                     defaults.colors.primaryContrast,
                     preset,
@@ -284,7 +284,7 @@ export function normalizeThemeSettings(
                 defaults.colors.primaryContrast,
             ),
             secondary: asString(
-                useCurrentModernDefault(
+                resolveModernDefault(
                     colors.secondary,
                     defaults.colors.secondary,
                     preset,
@@ -293,7 +293,7 @@ export function normalizeThemeSettings(
                 defaults.colors.secondary,
             ),
             text: asString(
-                useCurrentModernDefault(
+                resolveModernDefault(
                     colors.text,
                     defaults.colors.text,
                     preset,
@@ -302,7 +302,7 @@ export function normalizeThemeSettings(
                 defaults.colors.text,
             ),
             mutedText: asString(
-                useCurrentModernDefault(
+                resolveModernDefault(
                     colors.mutedText,
                     defaults.colors.mutedText,
                     preset,
@@ -353,7 +353,7 @@ export function normalizeThemeSettings(
                 defaults.effects.shadow,
             ),
             glow: asString(
-                useCurrentModernDefault(
+                resolveModernDefault(
                     effects.glow,
                     defaults.effects.glow,
                     preset,

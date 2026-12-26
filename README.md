@@ -1,32 +1,56 @@
-# React + TypeScript + Vite
+# Multi Merchant Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A React storefront and merchant dashboard for independent online shops. Each shop has its own catalog, theme and cart. Merchants manage inventory, orders, customers, billing and integrations from the same application.
 
-Currently, two official plugins are available:
+[Backend repository](https://github.com/MedaBenissa/Multi-Murchant-Backend) · [CI and releases](../../actions/workflows/frontend.yml)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run locally
 
-## React Compiler
+Use Node.js 24 and npm. Start the Spring API and allow the origin `http://localhost:5173` in its CORS configuration.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm ci
+cp .env.example .env.local
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+On Windows use `Copy-Item .env.example .env.local`. Set the following values in that file before starting Vite. Restart the dev server after changing them.
+
+| Variable | Value |
+| --- | --- |
+| `VITE_API_BASE_URL` | API origin, typically `http://localhost:8080`. The client supplies the route path. |
+| `VITE_CLERK_PUBLISHABLE_KEY` | Public key from the Clerk application trusted by the API |
+| `VITE_SUPPORT_EMAIL` | Optional support address displayed to customers |
+
+Vite embeds these values in browser assets. Keep private keys, provider tokens and database credentials out of them.
+
+Open `/sign-in` to access the merchant dashboard. Create a shop at `/onboarding/store`, add a product at `/products`, and preview your design at `/store/preview`. A published shop is available at `/store/<merchantSlug>`.
+
+## Code map
+
+| Path | Responsibility |
+| --- | --- |
+| `src/main.tsx`, `src/Routes` | Routing, authentication and merchant selection |
+| `src/pages`, `src/Components` | Dashboard screens and reusable React components |
+| `src/services` | HTTP client, typed requests and integration endpoints |
+| `src/storefront` | Theme rendering, inventory, merchant-scoped carts and checkout |
+| `src/i18n` | Arabic translations |
+
+## Verify a change
+
+```sh
+npm run lint
+npm test
+npm run build
+npm run preview
+```
+
+The Node test runner uses Vite to load the app's TypeScript and JSX. Tests render product gallery markup and exercise API handling, cart storage, variant pricing, available stock and phone formatting. They fake HTTP and storage, so no provider accounts are required. The build runs TypeScript before bundling with Vite.
+
+For a checkout change, also open two shops in the same browser, add different variants and refresh. Check that each shop retains its own items. Use a test merchant and sandbox payment provider for checkout.
+
+## Delivery
+
+Pull requests to `main` and pushes to `main` run lint, tests and a production build. Configure the public values above under **Settings → Secrets and variables → Actions → Variables** before releasing. Without them the app can compile for CI but cannot sign in or reach the API.
+
+Push a version tag such as `v1.0.0` on a reviewed commit to publish a GitHub Release. Tag builds require an HTTPS API origin and Clerk publishable key. The release includes the tested archive and SHA-256 manifest. Verify with `sha256sum --check SHA256SUMS`, then extract the archive to the static host's document root. Configure fallback to `index.html` for direct navigation to client routes. To roll back, restore the previous archive. Releases do not change a running website.
