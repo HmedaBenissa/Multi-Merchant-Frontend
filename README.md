@@ -2,7 +2,7 @@
 
 A React storefront and merchant dashboard for independent online shops. Each shop has its own catalog, theme and cart. Merchants manage inventory, orders, customers, billing and integrations from the same application.
 
-[Backend repository](https://github.com/MedaBenissa/Multi-Murchant-Backend) · [CI and releases](../../actions/workflows/frontend.yml)
+[Backend repository](https://github.com/Multi-Merchant-Platform/Multi-Murchant-Backend) · [CI and releases](../../actions/workflows/frontend.yml)
 
 ## Run locally
 
