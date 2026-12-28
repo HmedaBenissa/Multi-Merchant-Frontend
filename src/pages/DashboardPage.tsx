@@ -45,10 +45,6 @@ import {
 } from "../Context/MerchantContext";
 
 import {
-    useI18n,
-} from "../i18n/I18nProvider";
-
-import {
     getDashboardSummary,
     type DashboardInventoryItem,
     type DashboardMetric,
@@ -101,11 +97,10 @@ const attentionToneClass: Record<AttentionTone, string> = {
 function formatCurrency(
     value: number,
     currencyCode: string,
-    locale: "ar" | "en",
 ): string {
     try {
         return new Intl.NumberFormat(
-            locale === "ar" ? "ar-LY" : "en-US",
+            "en-US",
             {
                 style: "currency",
                 currency: currencyCode,
@@ -120,14 +115,13 @@ function formatCurrency(
 
 function formatDateTime(
     value: string | null,
-    locale: "ar" | "en",
 ): string {
     if (!value) {
         return "—";
     }
 
     return new Date(value).toLocaleString(
-        locale === "ar" ? "ar-LY" : "en-GB",
+        "en-GB",
         {
             day: "numeric",
             month: "short",
@@ -169,12 +163,11 @@ function MetricChange({
 }: {
     metric: DashboardMetric | null;
 }) {
-    const { t } = useI18n();
 
     if (!metric) {
         return (
             <span className="text-xs text-slate-600">
-                {t("Comparison unavailable")}
+                Comparison unavailable
             </span>
         );
     }
@@ -200,7 +193,7 @@ function MetricChange({
             <Icon size={13} />
             {Math.abs(change).toFixed(1)}%
             <span className="font-normal text-slate-400">
-                {t("vs previous period")}
+                vs previous period
             </span>
         </span>
     );
@@ -214,7 +207,6 @@ function MetricCard({
     icon: Icon,
     loading,
 }: MetricCardProps) {
-    const { t } = useI18n();
 
     return (
         <article className="group relative overflow-hidden rounded-2xl border border-[#163651] bg-[#0B1F33] p-5 shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:border-[#D98A16]/60 hover:shadow-black/20">
@@ -228,12 +220,12 @@ function MetricCard({
                 </div>
 
                 <span className="rounded-md border border-[#D98A16]/35 bg-transparent px-2 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-[#F6C36E]">
-                    {t("KPI")}
+                    KPI
                 </span>
             </div>
 
             <p className="relative mt-5 text-sm font-medium text-slate-300">
-                {t(title)}
+                {title}
             </p>
 
             <p className="relative mt-1 text-2xl font-bold tracking-tight text-white">
@@ -241,7 +233,7 @@ function MetricCard({
             </p>
 
             <p className="relative mt-2 min-h-5 text-xs leading-5 text-slate-400">
-                {t(description)}
+                {description}
             </p>
 
             <div className="relative mt-3 border-t border-white/10 pt-3">
@@ -256,7 +248,6 @@ function AttentionPanel({
 }: {
     items: AttentionItem[];
 }) {
-    const { t } = useI18n();
 
     return (
         <article className="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 sm:p-6">
@@ -272,13 +263,13 @@ function AttentionPanel({
                             }
                         />
                         <h2 className="font-semibold text-white">
-                            {t("Needs your attention")}
+                            Needs your attention
                         </h2>
                     </div>
                     <p className="mt-1 text-sm text-slate-500">
                         {items.length > 0
-                            ? t("Resolve these items to keep the store running smoothly.")
-                            : t("There are no urgent issues right now.")}
+                            ? "Resolve these items to keep the store running smoothly."
+                            : "There are no urgent issues right now."}
                     </p>
                 </div>
 
@@ -295,7 +286,7 @@ function AttentionPanel({
                             className="mx-auto text-[#F6C36E]"
                         />
                         <p className="mt-3 text-sm font-semibold text-slate-200">
-                            {t("Everything looks healthy")}
+                            Everything looks healthy
                         </p>
                     </div>
                 </div>
@@ -332,7 +323,7 @@ function AttentionPanel({
 
                                 <ArrowRight
                                     size={15}
-                                    className="mt-1 shrink-0 opacity-55 transition group-hover:translate-x-0.5 group-hover:opacity-100 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                                    className="mt-1 shrink-0 opacity-55 transition group-hover:translate-x-0.5 group-hover:opacity-100"
                                 />
                             </Link>
                         );
@@ -354,7 +345,6 @@ function StatusBreakdown({
     statuses: DashboardStatusCount[];
     icon: LucideIcon;
 }) {
-    const { t } = useI18n();
     const total = statuses.reduce(
         (sum, value) => sum + value.count,
         0,
@@ -367,11 +357,11 @@ function StatusBreakdown({
                     <div className="flex items-center gap-2">
                         <Icon size={18} strokeWidth={1.8} className="text-[#F6C36E]" />
                         <h2 className="font-semibold text-white">
-                            {t(title)}
+                            {title}
                         </h2>
                     </div>
                     <p className="mt-1 text-sm text-slate-500">
-                        {t(description)}
+                        {description}
                     </p>
                 </div>
                 <span className="grid h-7 min-w-7 place-items-center rounded-md border border-[#D98A16]/35 bg-[#D98A16]/10 px-1.5 text-xs font-black text-[#F6C36E]">
@@ -382,7 +372,7 @@ function StatusBreakdown({
             <div className="mt-5 space-y-3">
                 {statuses.length === 0 ? (
                     <p className="rounded-xl border border-dashed border-slate-800 px-4 py-8 text-center text-sm text-slate-600">
-                        {t("No status data yet")}
+                        No status data yet
                     </p>
                 ) : (
                     statuses.map((value) => {
@@ -393,7 +383,7 @@ function StatusBreakdown({
                             <div key={value.status}>
                                 <div className="flex items-center justify-between gap-3 text-xs">
                                     <span className="font-medium text-slate-300">
-                                        {t(titleCase(value.status))}
+                                        {titleCase(value.status)}
                                     </span>
                                     <span className="font-semibold text-slate-500">
                                         {value.count}
@@ -421,25 +411,24 @@ function RecentOrdersCard({
     orders: DashboardRecentOrder[];
     currencyCode: string;
 }) {
-    const { locale, t } = useI18n();
 
     return (
         <article className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/65">
             <header className="flex items-center justify-between gap-4 border-b border-slate-800 px-5 py-5 sm:px-6">
                 <div>
                     <h2 className="font-semibold text-white">
-                        {t("Recent orders")}
+                        Recent orders
                     </h2>
                     <p className="mt-1 text-sm text-slate-500">
-                        {t("The latest customer activity across your store.")}
+                        The latest customer activity across your store.
                     </p>
                 </div>
                 <Link
                     to="/orders"
                     className="inline-flex items-center gap-2 text-xs font-semibold text-[#F6C36E] transition hover:text-white"
                 >
-                    {t("View all")}
-                    <ArrowRight size={14} className="rtl:rotate-180" />
+                    View all
+                    <ArrowRight size={14} />
                 </Link>
             </header>
 
@@ -451,7 +440,7 @@ function RecentOrdersCard({
                             className="mx-auto text-slate-600"
                         />
                         <p className="mt-3 text-sm font-medium text-slate-400">
-                            {t("No orders yet")}
+                            No orders yet
                         </p>
                     </div>
                 </div>
@@ -461,22 +450,22 @@ function RecentOrdersCard({
                         <thead className="bg-slate-950/35 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-600">
                             <tr>
                                 <th className="px-5 py-3 text-start sm:px-6">
-                                    {t("Order")}
+                                    Order
                                 </th>
                                 <th className="px-4 py-3 text-start">
-                                    {t("Customer")}
+                                    Customer
                                 </th>
                                 <th className="px-4 py-3 text-start">
-                                    {t("Total")}
+                                    Total
                                 </th>
                                 <th className="px-4 py-3 text-start">
-                                    {t("Status")}
+                                    Status
                                 </th>
                                 <th className="px-4 py-3 text-start">
-                                    {t("Darb shipment")}
+                                    Darb shipment
                                 </th>
                                 <th className="px-5 py-3 text-end sm:px-6">
-                                    {t("Created")}
+                                    Created
                                 </th>
                             </tr>
                         </thead>
@@ -495,27 +484,26 @@ function RecentOrdersCard({
                                         </Link>
                                     </td>
                                     <td className="max-w-48 truncate px-4 py-4 text-sm text-slate-300">
-                                        {order.customerName || t("Customer")}
+                                        {order.customerName || "Customer"}
                                     </td>
                                     <td className="whitespace-nowrap px-4 py-4 text-sm font-semibold text-white">
                                         {formatCurrency(
                                             order.totalAmount,
                                             currencyCode,
-                                            locale,
                                         )}
                                     </td>
                                     <td className="px-4 py-4">
                                         <span className="inline-flex rounded-full border border-slate-700 bg-slate-950/45 px-2.5 py-1 text-xs font-semibold text-slate-300">
-                                            {t(titleCase(order.orderStatus))}
+                                            {titleCase(order.orderStatus)}
                                         </span>
                                     </td>
                                     <td className="px-4 py-4">
                                         <span className="inline-flex rounded-md border border-[#D98A16]/35 bg-[#D98A16]/10 px-2.5 py-1 text-xs font-bold text-[#F6C36E]">
-                                            {t(titleCase(order.darbStatus))}
+                                            {titleCase(order.darbStatus)}
                                         </span>
                                     </td>
                                     <td className="whitespace-nowrap px-5 py-4 text-end text-xs text-slate-500 sm:px-6">
-                                        {formatDateTime(order.createdAt, locale)}
+                                        {formatDateTime(order.createdAt)}
                                     </td>
                                 </tr>
                             ))}
@@ -532,7 +520,6 @@ function InventoryHealthCard({
 }: {
     summary: DashboardSummary;
 }) {
-    const { t } = useI18n();
     const inventory = summary.inventory;
 
     return (
@@ -542,33 +529,33 @@ function InventoryHealthCard({
                     <div className="flex items-center gap-2">
                         <Boxes size={18} strokeWidth={1.8} className="text-[#F6C36E]" />
                         <h2 className="font-semibold text-white">
-                            {t("Inventory health")}
+                            Inventory health
                         </h2>
                     </div>
                     <p className="mt-1 text-sm text-slate-500">
-                        {t("Products that may need restocking.")}
+                        Products that may need restocking.
                     </p>
                 </div>
                 <Link
                     to="/products"
                     className="text-xs font-semibold text-[#F6C36E] hover:text-white"
                 >
-                    {t("Manage")}
+                    Manage
                 </Link>
             </div>
 
             <div className="mt-5 grid grid-cols-3 gap-2">
                 {[
-                    [t("Active"), inventory.activeProducts, "text-white"],
-                    [t("Low stock"), inventory.lowStockProducts, "text-[#F6C36E]"],
-                    [t("Out of stock"), inventory.outOfStockProducts, "text-slate-300"],
+                    ["Active", inventory.activeProducts, "text-white"],
+                    ["Low stock", inventory.lowStockProducts, "text-[#F6C36E]"],
+                    ["Out of stock", inventory.outOfStockProducts, "text-slate-300"],
                 ].map(([label, count, style]) => (
                     <div
                         key={String(label)}
                         className="rounded-xl border border-slate-800 bg-slate-950/35 px-3 py-3 text-center"
                     >
                         <p className={`text-xl font-bold ${style}`}>
-                            {Number(count).toLocaleString()}
+                            {Number(count).toLocaleString("en-US")}
                         </p>
                         <p className="mt-1 text-[10px] text-slate-600">
                             {label}
@@ -580,7 +567,7 @@ function InventoryHealthCard({
             <div className="mt-5 space-y-2">
                 {inventory.alerts.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-[#D98A16]/35 bg-[#D98A16]/[0.045] px-4 py-6 text-center text-sm text-slate-200">
-                        {t("Stock levels look healthy")}
+                        Stock levels look healthy
                     </div>
                 ) : (
                     inventory.alerts.map((item: DashboardInventoryItem) => (
@@ -594,7 +581,7 @@ function InventoryHealthCard({
                                     {item.name}
                                 </p>
                                 <p className="mt-1 text-xs text-slate-600">
-                                    {t(item.status === "OUT_OF_STOCK" ? "Out of stock" : "Low stock")}
+                                    {item.status === "OUT_OF_STOCK" ? "Out of stock" : "Low stock"}
                                 </p>
                             </div>
                             <span
@@ -622,7 +609,6 @@ function TopProductsCard({
     products: DashboardTopProduct[];
     currencyCode: string;
 }) {
-    const { locale, t } = useI18n();
 
     return (
         <article className="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 sm:p-6">
@@ -631,25 +617,25 @@ function TopProductsCard({
                     <div className="flex items-center gap-2">
                         <TrendingUp size={18} strokeWidth={1.8} className="text-[#F6C36E]" />
                         <h2 className="font-semibold text-white">
-                            {t("Top products")}
+                            Top products
                         </h2>
                     </div>
                     <p className="mt-1 text-sm text-slate-500">
-                        {t("Best-selling products in the selected period.")}
+                        Best-selling products in the selected period.
                     </p>
                 </div>
                 <Link
                     to="/products"
                     className="text-xs font-semibold text-[#F6C36E] hover:text-white"
                 >
-                    {t("View products")}
+                    View products
                 </Link>
             </div>
 
             <div className="mt-5 space-y-2">
                 {products.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-slate-800 px-4 py-8 text-center text-sm text-slate-600">
-                        {t("Product sales will appear here after orders are placed.")}
+                        Product sales will appear here after orders are placed.
                     </div>
                 ) : (
                     products.map((product, index) => (
@@ -665,14 +651,13 @@ function TopProductsCard({
                                     {product.productName}
                                 </p>
                                 <p className="mt-1 text-xs text-slate-600">
-                                    {product.unitsSold} {t("sold")} · {t("Stock")} {product.stockQuantity ?? "—"}
+                                    {product.unitsSold} sold · Stock {product.stockQuantity ?? "—"}
                                 </p>
                             </div>
                             <p className="shrink-0 text-sm font-semibold text-white">
                                 {formatCurrency(
                                     product.revenue,
                                     currencyCode,
-                                    locale,
                                 )}
                             </p>
                         </div>
@@ -688,7 +673,6 @@ function CommerceHealthCard({
 }: {
     summary: DashboardSummary;
 }) {
-    const { locale, t } = useI18n();
     const storefrontPublished =
         summary.storefront.status.toLowerCase() === "published";
     const darbConnected =
@@ -700,11 +684,11 @@ function CommerceHealthCard({
                 <div className="flex items-center gap-2">
                     <CircleGauge size={18} strokeWidth={1.8} className="text-[#F6C36E]" />
                     <h2 className="font-semibold text-white">
-                        {t("Commerce health")}
+                        Commerce health
                     </h2>
                 </div>
                 <p className="mt-1 text-sm text-slate-500">
-                    {t("Storefront and delivery integration status.")}
+                    Storefront and delivery integration status.
                 </p>
             </div>
 
@@ -714,7 +698,7 @@ function CommerceHealthCard({
                         <div className="flex items-center gap-2">
                             <Store size={17} strokeWidth={1.8} className="text-[#F6C36E]" />
                             <p className="text-sm font-semibold text-slate-200">
-                                {t("Storefront")}
+                                Storefront
                             </p>
                         </div>
                         <span
@@ -725,22 +709,22 @@ function CommerceHealthCard({
                                     : "border border-slate-700 bg-slate-800/70 text-slate-300",
                             ].join(" ")}
                         >
-                            {t(titleCase(summary.storefront.status))}
+                            {titleCase(summary.storefront.status)}
                         </span>
                     </div>
                     <dl className="mt-4 space-y-2 text-xs">
                         <div className="flex justify-between gap-3">
-                            <dt className="text-slate-600">{t("Theme")}</dt>
+                            <dt className="text-slate-600">Theme</dt>
                             <dd className="text-slate-400">
                                 {summary.storefront.themePreset
-                                    ? t(titleCase(summary.storefront.themePreset))
+                                    ? titleCase(summary.storefront.themePreset)
                                     : "—"}
                             </dd>
                         </div>
                         <div className="flex justify-between gap-3">
-                            <dt className="text-slate-600">{t("Last published")}</dt>
+                            <dt className="text-slate-600">Last published</dt>
                             <dd className="text-end text-slate-400">
-                                {formatDateTime(summary.storefront.publishedAt, locale)}
+                                {formatDateTime(summary.storefront.publishedAt)}
                             </dd>
                         </div>
                     </dl>
@@ -749,9 +733,9 @@ function CommerceHealthCard({
                         className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#F6C36E] hover:text-white"
                     >
                         {summary.storefront.hasUnpublishedChanges
-                            ? t("Review unpublished changes")
-                            : t("Manage storefront")}
-                        <ArrowRight size={13} className="rtl:rotate-180" />
+                            ? "Review unpublished changes"
+                            : "Manage storefront"}
+                        <ArrowRight size={13} />
                     </Link>
                 </div>
 
@@ -760,7 +744,7 @@ function CommerceHealthCard({
                         <div className="flex items-center gap-2">
                             <Truck size={17} strokeWidth={1.8} className="text-[#F6C36E]" />
                             <p className="text-sm font-semibold text-slate-200">
-                                {t("Darb Assabil")}
+                                Darb Assabil
                             </p>
                         </div>
                         <span
@@ -771,18 +755,18 @@ function CommerceHealthCard({
                                     : "border border-slate-700 bg-slate-800/70 text-slate-400",
                             ].join(" ")}
                         >
-                            {t(titleCase(summary.darb.connectionStatus))}
+                            {titleCase(summary.darb.connectionStatus)}
                         </span>
                     </div>
                     <dl className="mt-4 space-y-2 text-xs">
                         <div className="flex justify-between gap-3">
-                            <dt className="text-slate-600">{t("Active shipments")}</dt>
+                            <dt className="text-slate-600">Active shipments</dt>
                             <dd className="font-semibold text-slate-300">
                                 {summary.darb.activeShipments}
                             </dd>
                         </div>
                         <div className="flex justify-between gap-3">
-                            <dt className="text-slate-600">{t("Failed shipments")}</dt>
+                            <dt className="text-slate-600">Failed shipments</dt>
                             <dd className="font-semibold text-rose-300">
                                 {summary.darb.failedShipments}
                             </dd>
@@ -792,8 +776,8 @@ function CommerceHealthCard({
                         to="/merchant/integrations"
                         className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#F6C36E] hover:text-white"
                     >
-                        {t("Integration settings")}
-                        <ArrowRight size={13} className="rtl:rotate-180" />
+                        Integration settings
+                        <ArrowRight size={13} />
                     </Link>
                 </div>
             </div>
@@ -805,7 +789,6 @@ export default function DashboardPage() {
     const { currentUser } = useCurrentUser();
     const { activeMerchant } = useMerchant();
     const { getToken } = useAuth();
-    const { locale, t } = useI18n();
 
     const merchantId = activeMerchant?.id ?? null;
     const [days, setDays] = useState<DashboardDays>(30);
@@ -855,13 +838,13 @@ export default function DashboardPage() {
                 setError(
                     exception instanceof Error
                         ? exception.message
-                        : t("Could not load dashboard analytics."),
+                        : "Could not load dashboard analytics.",
                 );
             } finally {
                 setLoading(false);
             }
         },
-        [days, getToken, merchantId, t],
+        [days, getToken, merchantId],
     );
 
     useEffect(() => {
@@ -882,8 +865,8 @@ export default function DashboardPage() {
         if (pendingOrders > 0) {
             items.push({
                 key: "pending-orders",
-                title: t("Orders waiting for confirmation"),
-                description: t("Review new orders and confirm the ones ready to process."),
+                title: "Orders waiting for confirmation",
+                description: "Review new orders and confirm the ones ready to process.",
                 count: pendingOrders,
                 to: "/orders",
                 tone: "violet",
@@ -899,8 +882,8 @@ export default function DashboardPage() {
         if (bankTransfersAwaitingReview > 0) {
             items.push({
                 key: "bank-transfer-review",
-                title: t("Bank transfers awaiting review"),
-                description: t("Check the merchant bank account and confirm payment before sending these orders to Darb."),
+                title: "Bank transfers awaiting review",
+                description: "Check the merchant bank account and confirm payment before sending these orders to Darb.",
                 count: bankTransfersAwaitingReview,
                 to: "/orders",
                 tone: "cyan",
@@ -911,8 +894,8 @@ export default function DashboardPage() {
         if (summary.darb.failedShipments > 0) {
             items.push({
                 key: "darb-failed",
-                title: t("Darb shipments failed"),
-                description: t("Open Orders to retry or review failed shipment attempts."),
+                title: "Darb shipments failed",
+                description: "Open Orders to retry or review failed shipment attempts.",
                 count: summary.darb.failedShipments,
                 to: "/orders",
                 tone: "rose",
@@ -927,8 +910,8 @@ export default function DashboardPage() {
         if (stockIssues > 0) {
             items.push({
                 key: "stock",
-                title: t("Products need restocking"),
-                description: t("Low or unavailable inventory may prevent customers from ordering."),
+                title: "Products need restocking",
+                description: "Low or unavailable inventory may prevent customers from ordering.",
                 count: stockIssues,
                 to: "/products",
                 tone: "amber",
@@ -943,9 +926,9 @@ export default function DashboardPage() {
             items.push({
                 key: "storefront",
                 title: summary.storefront.status.toLowerCase() === "published"
-                    ? t("Storefront changes are unpublished")
-                    : t("Storefront is not published"),
-                description: t("Review the website and publish when it is ready for customers."),
+                    ? "Storefront changes are unpublished"
+                    : "Storefront is not published",
+                description: "Review the website and publish when it is ready for customers.",
                 to: "/store",
                 tone: "cyan",
                 icon: Store,
@@ -955,8 +938,8 @@ export default function DashboardPage() {
         if (!summary.grossProfitComplete) {
             items.push({
                 key: "costs",
-                title: t("Some product costs are missing"),
-                description: t("Add unit costs to calculate accurate gross profit."),
+                title: "Some product costs are missing",
+                description: "Add unit costs to calculate accurate gross profit.",
                 to: "/products",
                 tone: "amber",
                 icon: CircleDollarSign,
@@ -964,14 +947,14 @@ export default function DashboardPage() {
         }
 
         return items.slice(0, 6);
-    }, [summary, t]);
+    }, [summary]);
 
     if (!activeMerchant) {
         return null;
     }
 
     const merchant = activeMerchant;
-    const displayName = currentUser?.firstName ?? t("there");
+    const displayName = currentUser?.firstName ?? "there";
     const totalProducts = summary?.inventory.totalProducts ?? 0;
     const currentOrders = summary?.orders.current ?? 0;
     const hasOrders = currentOrders > 0;
@@ -985,8 +968,8 @@ export default function DashboardPage() {
             <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
                 {billingSummary?.status === "Trialing" && (
                     <Link to="/merchant/billing" className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-violet-500/25 bg-violet-500/10 px-4 py-3 text-sm text-violet-100 transition hover:bg-violet-500/15">
-                        <span><strong>{t("Your 2-month free trial is active.")}</strong> {t("Trial ends")} {new Date(billingSummary.trialEndsAt).toLocaleDateString()}.</span>
-                        <span className="shrink-0 font-semibold text-violet-300">{t("View billing")}</span>
+                        <span><strong>Your 2-month free trial is active.</strong> Trial ends {new Date(billingSummary.trialEndsAt).toLocaleDateString("en-US")}.</span>
+                        <span className="shrink-0 font-semibold text-violet-300">View billing</span>
                     </Link>
                 )}
                 {billingSummary?.status === "Expired" && (
@@ -1003,7 +986,7 @@ export default function DashboardPage() {
                             onClick={() => void loadDashboard(true)}
                             className="shrink-0 font-semibold text-rose-100 underline underline-offset-4"
                         >
-                            {t("Retry")}
+                            Retry
                         </button>
                     </div>
                 )}
@@ -1014,27 +997,27 @@ export default function DashboardPage() {
                             <div className="flex flex-wrap items-center gap-2">
                                 <span className="inline-flex items-center gap-2 rounded-md border border-[#D98A16]/45 bg-[#D98A16]/10 px-3 py-1 text-xs font-bold text-[#F6C36E]">
                                     <span className="h-1.5 w-1.5 rounded-sm bg-[#D98A16]" />
-                                    {t(titleCase(merchant.status))}
+                                    {titleCase(merchant.status)}
                                 </span>
                                 {summary?.storefront.status && (
                                     <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-xs font-semibold text-slate-300">
-                                        {t("Storefront")}: {t(titleCase(summary.storefront.status))}
+                                        Storefront: {titleCase(summary.storefront.status)}
                                     </span>
                                 )}
                             </div>
 
                             <p className="mt-6 text-sm font-bold text-[#F6C36E]">
-                                {t("Welcome")}, {displayName}
+                                Welcome, {displayName}
                             </p>
                             <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
                                 {hasOrders
-                                    ? t("Your commerce overview")
-                                    : t("Your store is ready to grow")}
+                                    ? "Your commerce overview"
+                                    : "Your store is ready to grow"}
                             </h1>
                             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
                                 {totalProducts > 0
-                                    ? `${totalProducts.toLocaleString()} ${t("products in your catalog")} · ${Math.round(currentOrders).toLocaleString()} ${t("orders in this period")}`
-                                    : t("Your commerce workspace has been created. Start by adding the products you want to sell.")}
+                                    ? `${totalProducts.toLocaleString("en-US")} products in your catalog · ${Math.round(currentOrders).toLocaleString("en-US")} orders in this period`
+                                    : "Your commerce workspace has been created. Start by adding the products you want to sell."}
                             </p>
 
                             <div className="mt-7 flex flex-wrap gap-3">
@@ -1043,15 +1026,15 @@ export default function DashboardPage() {
                                     className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#D98A16] px-5 text-sm font-bold text-[#0B1F33] shadow-lg shadow-black/15 transition hover:bg-[#F6C36E]"
                                 >
                                     {hasOrders
-                                        ? t("Manage orders")
-                                        : t("Add first product")}
-                                    <ArrowRight size={17} className="rtl:rotate-180" />
+                                        ? "Manage orders"
+                                        : "Add first product"}
+                                    <ArrowRight size={17} />
                                 </Link>
                                 <Link
                                     to="/store"
                                     className="inline-flex min-h-11 items-center rounded-xl border border-white/20 bg-white/[0.04] px-5 text-sm font-semibold text-slate-200 transition hover:border-[#D98A16]/60 hover:text-white"
                                 >
-                                    {t("Manage storefront")}
+                                    Manage storefront
                                 </Link>
                             </div>
                         </div>
@@ -1060,10 +1043,10 @@ export default function DashboardPage() {
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
                                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
-                                        {t("Dashboard period")}
+                                        Dashboard period
                                     </p>
                                     <p className="mt-1 text-sm text-slate-400">
-                                        {t("Compare this period with the previous matching period.")}
+                                        Compare this period with the previous matching period.
                                     </p>
                                 </div>
                                 <button
@@ -1076,7 +1059,7 @@ export default function DashboardPage() {
                                         size={14}
                                         className={loading ? "animate-spin" : ""}
                                     />
-                                    {t("Refresh")}
+                                    Refresh
                                 </button>
                             </div>
 
@@ -1093,7 +1076,7 @@ export default function DashboardPage() {
                                                 : "rounded-lg text-slate-400 hover:bg-white/[0.06] hover:text-slate-100",
                                         ].join(" ")}
                                     >
-                                        {option} {t("days")}
+                                        {option} days
                                     </button>
                                 ))}
                             </div>
@@ -1104,7 +1087,7 @@ export default function DashboardPage() {
                 <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <MetricCard
                         title="Revenue"
-                        value={formatCurrency(summary?.revenue.current ?? 0, merchant.currencyCode, locale)}
+                        value={formatCurrency(summary?.revenue.current ?? 0, merchant.currencyCode)}
                         description="Paid, non-cancelled orders"
                         metric={summary?.revenue ?? null}
                         icon={WalletCards}
@@ -1112,7 +1095,7 @@ export default function DashboardPage() {
                     />
                     <MetricCard
                         title="Gross profit"
-                        value={formatCurrency(summary?.grossProfit.current ?? 0, merchant.currencyCode, locale)}
+                        value={formatCurrency(summary?.grossProfit.current ?? 0, merchant.currencyCode)}
                         description={summary?.grossProfitComplete === false
                             ? "Some product costs are missing"
                             : "Revenue after product costs"}
@@ -1122,7 +1105,7 @@ export default function DashboardPage() {
                     />
                     <MetricCard
                         title="Orders"
-                        value={Math.round(summary?.orders.current ?? 0).toLocaleString()}
+                        value={Math.round(summary?.orders.current ?? 0).toLocaleString("en-US")}
                         description="Non-cancelled orders in this period"
                         metric={summary?.orders ?? null}
                         icon={ShoppingBag}
@@ -1130,7 +1113,7 @@ export default function DashboardPage() {
                     />
                     <MetricCard
                         title="Average order value"
-                        value={formatCurrency(summary?.averageOrderValue.current ?? 0, merchant.currencyCode, locale)}
+                        value={formatCurrency(summary?.averageOrderValue.current ?? 0, merchant.currencyCode)}
                         description="Average value of paid orders"
                         metric={summary?.averageOrderValue ?? null}
                         icon={CircleDollarSign}
@@ -1190,7 +1173,7 @@ export default function DashboardPage() {
                             <div
                                 key={index}
                                 className="flex h-48 animate-pulse flex-col justify-between rounded-2xl border border-[#163651] bg-[#0B1F33] p-5"
-                            ><span className="h-10 w-10 rounded-xl bg-white/10" /><span className="h-3 w-2/3 rounded bg-white/10" /><span className="text-xs font-medium text-slate-500">{t("Loading dashboard...")}</span></div>
+                            ><span className="h-10 w-10 rounded-xl bg-white/10" /><span className="h-3 w-2/3 rounded bg-white/10" /><span className="text-xs font-medium text-slate-500">Loading dashboard...</span></div>
                         ))}
                     </section>
                 )}

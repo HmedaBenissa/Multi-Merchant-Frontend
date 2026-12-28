@@ -25,7 +25,6 @@ import {
 
 import AppLayout from "../layout/AppLayout/AppLayout";
 import { useMerchant } from "../../Context/MerchantContext";
-import { useI18n } from "../../i18n/I18nProvider";
 import { ApiError } from "../../services/apiClient";
 import {
     getDarbAssabilConnection,
@@ -153,7 +152,6 @@ function IntegrationSidebar({
 }: {
     statuses: Record<IntegrationKey, IntegrationStatus>;
 }) {
-    const { t } = useI18n();
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -187,7 +185,7 @@ function IntegrationSidebar({
             <div className="lg:hidden">
                 <label className="block">
                     <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-                        {t("Integration")}
+                        Integration
                     </span>
                     <select
                         value={selectedPath}
@@ -195,11 +193,11 @@ function IntegrationSidebar({
                         className="h-12 w-full rounded-xl border border-slate-800 bg-slate-900 px-4 text-sm font-semibold text-white outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
                     >
                         <option value="/merchant/integrations">
-                            {t("Overview")}
+                            Overview
                         </option>
                         {integrationDefinitions.map((item) => (
                             <option key={item.key} value={item.path}>
-                                {item.name} · {t(statuses[item.key].label)}
+                                {item.name} · {statuses[item.key].label}
                             </option>
                         ))}
                     </select>
@@ -220,8 +218,8 @@ function IntegrationSidebar({
                             ].join(" ")}
                         >
                             <LayoutGrid size={18} />
-                            <span className="flex-1">{t("Overview")}</span>
-                            <ChevronRight size={15} className="text-slate-600 rtl:rotate-180" />
+                            <span className="flex-1">Overview</span>
+                            <ChevronRight size={15} className="text-slate-600" />
                         </NavLink>
                     </div>
 
@@ -229,7 +227,7 @@ function IntegrationSidebar({
                         {grouped.map(({ category, items }) => (
                             <div key={category}>
                                 <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-600">
-                                    {t(category)}
+                                    {category}
                                 </p>
                                 <div className="space-y-1">
                                     {items.map((item) => {
@@ -258,12 +256,12 @@ function IntegrationSidebar({
                                                     </span>
                                                     <span className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500">
                                                         <StatusDot status={status} />
-                                                        <span>{t(status.label)}</span>
+                                                        <span>{status.label}</span>
                                                     </span>
                                                 </span>
                                                 <ChevronRight
                                                     size={15}
-                                                    className="shrink-0 text-slate-700 transition group-hover:text-slate-500 rtl:rotate-180"
+                                                    className="shrink-0 text-slate-700 transition group-hover:text-slate-500"
                                                 />
                                             </NavLink>
                                         );
@@ -295,7 +293,6 @@ export default function IntegrationsWorkspaceLayout({
 }) {
     const { getToken } = useAuth();
     const { activeMerchant } = useMerchant();
-    const { t } = useI18n();
     const [statuses, setStatuses] =
         useState<Record<IntegrationKey, IntegrationStatus>>(initialStatuses);
     const [refreshVersion, setRefreshVersion] = useState(0);
@@ -415,8 +412,8 @@ export default function IntegrationsWorkspaceLayout({
 
     return (
         <AppLayout
-            title={t("Integrations")}
-            subtitle={t("Connect the tools that run your business")}
+            title="Integrations"
+            subtitle="Connect the tools that run your business"
             contentMode="workspace"
         >
             <IntegrationsContext.Provider value={contextValue}>

@@ -51,11 +51,10 @@ function orderNumber(orderId: number): string {
 function formatMoney(
     value: number,
     currency: string,
-    locale: "ar" | "en",
 ): string {
     try {
         return new Intl.NumberFormat(
-            locale === "ar" ? "ar-LY-u-nu-latn" : "en-US",
+            "en-US",
             {
                 style: "currency",
                 currency,
@@ -68,14 +67,14 @@ function formatMoney(
     }
 }
 
-function formatDate(value: string, locale: "ar" | "en"): string {
+function formatDate(value: string): string {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) {
         return value;
     }
 
     return new Intl.DateTimeFormat(
-        locale === "ar" ? "ar-LY-u-nu-latn" : "en-US",
+        "en-US",
         {
             dateStyle: "long",
             timeStyle: "short",
@@ -85,37 +84,17 @@ function formatDate(value: string, locale: "ar" | "en"): string {
 
 function paymentMethodLabel(
     value: string,
-    locale: "ar" | "en",
 ): string {
     if (value === "BankTransfer") {
-        return locale === "ar" ? "تحويل مصرفي" : "Bank transfer";
+        return "Bank transfer";
     }
     if (value === "Cash") {
-        return locale === "ar"
-            ? "الدفع عند الاستلام"
-            : "Cash on delivery";
+        return "Cash on delivery";
     }
     if (value === "EzonePay") {
         return "Ezone Pay";
     }
     return value;
-}
-
-function statusLabel(value: string, locale: "ar" | "en"): string {
-    if (locale !== "ar") return value;
-
-    const labels: Record<string, string> = {
-        Pending: "قيد الانتظار",
-        AwaitingReview: "بانتظار التأكيد",
-        Paid: "مدفوع",
-        Failed: "غير مستلم",
-        Refunded: "مسترد",
-        Cancelled: "ملغي",
-        Confirmed: "مؤكد",
-        Completed: "مكتمل",
-    };
-
-    return labels[value] ?? value;
 }
 
 function statusClass(value: string): string {
@@ -141,7 +120,6 @@ function initials(value: string): string {
 
 export function printOrderReceipt(
     receipt: OrderReceiptData,
-    locale: "ar" | "en",
 ): boolean {
     const popup = window.open(
         "",
@@ -153,16 +131,13 @@ export function printOrderReceipt(
         return false;
     }
 
-    const rtl = locale === "ar";
-    const text = (english: string, arabic: string) =>
-        rtl ? arabic : english;
     const destination = [
         receipt.destinationCity,
         receipt.destinationArea,
         receipt.destinationAddress,
     ]
         .filter((value): value is string => Boolean(value?.trim()))
-        .join(rtl ? "، " : ", ");
+        .join(", ");
 
     const rows = receipt.items
         .map(
@@ -171,10 +146,10 @@ export function printOrderReceipt(
                 <td class="item-name"><strong>${escapeHtml(item.name)}</strong></td>
                 <td class="number">${item.quantity}</td>
                 <td class="number">${escapeHtml(
-                    formatMoney(item.unitPrice, receipt.currency, locale),
+                    formatMoney(item.unitPrice, receipt.currency),
                 )}</td>
                 <td class="number line-total">${escapeHtml(
-                    formatMoney(item.lineTotal, receipt.currency, locale),
+                    formatMoney(item.lineTotal, receipt.currency),
                 )}</td>
             </tr>`,
         )
@@ -182,11 +157,8 @@ export function printOrderReceipt(
 
     const digitalDeliverySection = (receipt.digitalDeliveries ?? []).length > 0
         ? `<section class="digital-delivery">
-            <div class="section-title">${escapeHtml(text("Digital delivery", "التسليم الرقمي"))}</div>
-            <p class="digital-warning">${escapeHtml(text(
-                "Keep these codes private. They are the delivered goods for this order.",
-                "احتفظ بهذه الأكواد بشكل خاص. فهي تمثل المنتجات الرقمية المسلمة لهذا الطلب.",
-            ))}</p>
+            <div class="section-title">Digital delivery</div>
+            <p class="digital-warning">Keep these codes private. They are the delivered goods for this order.</p>
             ${(receipt.digitalDeliveries ?? []).map((delivery) => `
                 <div class="digital-product">
                     <strong>${escapeHtml(delivery.productName)}</strong>
@@ -194,7 +166,7 @@ export function printOrderReceipt(
                         ${delivery.codes.map((code) => `<code>${escapeHtml(code)}</code>`).join("")}
                     </div>
                     ${delivery.instructions?.trim()
-                        ? `<p class="digital-instructions"><b>${escapeHtml(text("Redemption instructions", "تعليمات الاستخدام"))}:</b><br>${escapeHtml(delivery.instructions.trim()).replace(/\n/g, "<br>")}</p>`
+                        ? `<p class="digital-instructions"><b>Redemption instructions:</b><br>${escapeHtml(delivery.instructions.trim()).replace(/\n/g, "<br>")}</p>`
                         : ""}
                 </div>
             `).join("")}
@@ -203,7 +175,7 @@ export function printOrderReceipt(
 
     const notes = receipt.notes?.trim()
         ? `<section class="notes">
-            <div class="section-title">${escapeHtml(text("Order note", "ملاحظة الطلب"))}</div>
+            <div class="section-title">Order note</div>
             <p>${escapeHtml(receipt.notes.trim()).replace(/\n/g, "<br>")}</p>
         </section>`
         : "";
@@ -221,54 +193,31 @@ export function printOrderReceipt(
     const paymentMessage =
         receipt.paymentMethod === "BankTransfer"
             ? receipt.paymentStatus === "Paid"
-                ? text(
-                      hasDeliveryCharge
+                ? hasDeliveryCharge
                           ? "The product payment was confirmed by the merchant. Delivery remains payable in cash."
-                          : "The product payment was confirmed by the merchant. Digital products are available below.",
-                      hasDeliveryCharge
-                          ? "تم تأكيد دفع قيمة المنتجات من قبل التاجر. تبقى رسوم التوصيل مستحقة نقدًا."
-                          : "تم تأكيد دفع قيمة المنتجات من قبل التاجر. المنتجات الرقمية متاحة أدناه.",
-                  )
-                : text(
-                      hasDeliveryCharge
+                          : "The product payment was confirmed by the merchant. Digital products are available below."
+                : hasDeliveryCharge
                           ? "Transfer the product total only and send the receipt to the merchant through WhatsApp. Delivery is paid in cash when the order arrives."
-                          : "Transfer the product total and send the receipt to the merchant through WhatsApp. Digital products are delivered after the merchant confirms payment.",
-                      hasDeliveryCharge
-                          ? "حوّل قيمة المنتجات فقط وأرسل الإيصال إلى التاجر عبر واتساب. تُدفع رسوم التوصيل نقدًا عند استلام الطلب."
-                          : "حوّل قيمة المنتجات وأرسل الإيصال إلى التاجر عبر واتساب. يتم تسليم المنتجات الرقمية بعد تأكيد التاجر للدفع.",
-                  )
+                          : "Transfer the product total and send the receipt to the merchant through WhatsApp. Digital products are delivered after the merchant confirms payment."
             : receipt.paymentMethod === "EzonePay"
               ? receipt.paymentStatus === "Paid"
-                  ? text(
-                        hasDeliveryCharge
+                  ? hasDeliveryCharge
                             ? "The product payment was confirmed through Ezone Pay. Delivery remains payable in cash."
-                            : "Payment was confirmed through Ezone Pay. Your digital products are available below.",
-                        hasDeliveryCharge
-                            ? "تم تأكيد دفع قيمة المنتجات عبر Ezone Pay. تبقى رسوم التوصيل مستحقة نقدًا."
-                            : "تم تأكيد الدفع عبر Ezone Pay. منتجاتك الرقمية متاحة أدناه.",
-                    )
-                  : text(
-                        hasDeliveryCharge
+                            : "Payment was confirmed through Ezone Pay. Your digital products are available below."
+                  : hasDeliveryCharge
                             ? "The Ezone Pay product payment is awaiting confirmation. Delivery is paid in cash when the order arrives."
-                            : "The Ezone Pay payment is awaiting confirmation. Digital products are delivered as soon as payment is confirmed.",
-                        hasDeliveryCharge
-                            ? "دفع قيمة المنتجات عبر Ezone Pay بانتظار التأكيد. تُدفع رسوم التوصيل نقدًا عند استلام الطلب."
-                            : "الدفع عبر Ezone Pay بانتظار التأكيد. يتم تسليم المنتجات الرقمية فور تأكيد الدفع.",
-                    )
-              : text(
-                    "The product total and delivery fee are due in cash when the order is delivered.",
-                    "تُدفع قيمة المنتجات ورسوم التوصيل نقدًا عند تسليم الطلب.",
-                );
+                            : "The Ezone Pay payment is awaiting confirmation. Digital products are delivered as soon as payment is confirmed."
+              : "The product total and delivery fee are due in cash when the order is delivered.";
 
-    const generatedAt = formatDate(new Date().toISOString(), locale);
+    const generatedAt = formatDate(new Date().toISOString());
 
     popup.document.open();
     popup.document.write(`<!doctype html>
-<html lang="${locale}" dir="${rtl ? "rtl" : "ltr"}">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${escapeHtml(text("Order receipt", "إيصال الطلب"))} ${orderNumber(receipt.orderId)}</title>
+<title>Order receipt ${orderNumber(receipt.orderId)}</title>
 <style>
 :root { color-scheme: light; --ink: #111827; --muted: #64748b; --line: #e2e8f0; --soft: #f8fafc; --accent: #6d28d9; }
 * { box-sizing: border-box; }
@@ -286,7 +235,7 @@ body { margin: 0; background: #e9eef5; color: var(--ink); font-family: Inter, ui
 .brand-mark { display: grid; width: 58px; height: 58px; flex: 0 0 auto; place-items: center; border-radius: 17px; background: linear-gradient(145deg, #4c1d95, #7c3aed); color: white; font-size: 19px; font-weight: 850; letter-spacing: .04em; box-shadow: 0 10px 24px rgba(109, 40, 217, .24); }
 .brand h1 { max-width: 430px; margin: 0; overflow-wrap: anywhere; font-size: 25px; line-height: 1.15; letter-spacing: -.025em; }
 .brand p { margin: 6px 0 0; color: var(--muted); font-size: 12px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; }
-.receipt-heading { min-width: 190px; text-align: ${rtl ? "left" : "right"}; }
+.receipt-heading { min-width: 190px; text-align: right; }
 .receipt-heading .label { color: var(--accent); font-size: 12px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
 .receipt-heading .number { margin-top: 6px; color: var(--ink); font-size: 26px; font-weight: 850; letter-spacing: -.025em; }
 .receipt-heading .date { margin-top: 7px; color: var(--muted); font-size: 12px; line-height: 1.45; }
@@ -308,11 +257,11 @@ body { margin: 0; background: #e9eef5; color: var(--ink); font-family: Inter, ui
 .table-wrap { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; }
 table { width: 100%; border-collapse: collapse; }
 thead { background: var(--soft); }
-th { padding: 12px 13px; color: #475569; font-size: 10px; font-weight: 850; letter-spacing: .08em; text-align: ${rtl ? "right" : "left"}; text-transform: uppercase; }
+th { padding: 12px 13px; color: #475569; font-size: 10px; font-weight: 850; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
 td { padding: 14px 13px; border-top: 1px solid var(--line); font-size: 12.5px; vertical-align: middle; }
 .item-index { width: 38px; color: #94a3b8; text-align: center; }
 .item-name { min-width: 180px; }
-.number { direction: ltr; text-align: ${rtl ? "left" : "right"}; white-space: nowrap; }
+.number { direction: ltr; text-align: right; white-space: nowrap; }
 .line-total { font-weight: 800; }
 .summary-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .72fr); gap: 24px; align-items: start; margin-top: 22px; }
 .order-reference { border: 1px dashed #cbd5e1; border-radius: 14px; padding: 15px 16px; background: var(--soft); }
@@ -333,12 +282,12 @@ td { padding: 14px 13px; border-top: 1px solid var(--line); font-size: 12.5px; v
 .notes { margin-top: 22px; border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: #fff; }
 .notes p { margin: 0; color: #334155; font-size: 12px; line-height: 1.65; }
 .footer { display: flex; justify-content: space-between; gap: 18px; margin-top: 30px; padding-top: 17px; border-top: 1px solid var(--line); color: #94a3b8; font-size: 10.5px; line-height: 1.55; }
-.footer span:last-child { text-align: ${rtl ? "left" : "right"}; }
+.footer span:last-child { text-align: right; }
 @media (max-width: 680px) {
   .document { width: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
   .receipt { padding: 26px 17px 24px; }
   .header { flex-direction: column; }
-  .receipt-heading { text-align: ${rtl ? "right" : "left"}; }
+  .receipt-heading { text-align: left; }
   .info-grid, .summary-grid { grid-template-columns: 1fr; }
   .brand h1 { font-size: 21px; }
   .table-wrap { overflow-x: auto; }
@@ -359,9 +308,9 @@ td { padding: 14px 13px; border-top: 1px solid var(--line); font-size: 12.5px; v
 </head>
 <body>
 <div class="toolbar">
-    <button class="primary" onclick="window.print()">${escapeHtml(text("Print / Save as PDF", "طباعة / حفظ كملف PDF"))}</button>
-    <button class="secondary" onclick="window.close()">${escapeHtml(text("Close", "إغلاق"))}</button>
-    <div class="toolbar-note">${escapeHtml(text("On iPhone: open the print preview, share it, then choose Save to Files.", "على iPhone: افتح معاينة الطباعة، ثم المشاركة، واختر الحفظ في الملفات."))}</div>
+    <button class="primary" onclick="window.print()">Print / Save as PDF</button>
+    <button class="secondary" onclick="window.close()">Close</button>
+    <div class="toolbar-note">On iPhone: open the print preview, share it, then choose Save to Files.</div>
 </div>
 <article class="document">
     <div class="topbar"></div>
@@ -371,34 +320,34 @@ td { padding: 14px 13px; border-top: 1px solid var(--line); font-size: 12.5px; v
                 <div class="brand-mark">${escapeHtml(initials(receipt.storeName))}</div>
                 <div>
                     <h1>${escapeHtml(receipt.storeName)}</h1>
-                    <p>${escapeHtml(text("Order receipt", "إيصال الطلب"))}</p>
+                    <p>Order receipt</p>
                 </div>
             </div>
             <div class="receipt-heading">
-                <div class="label">${escapeHtml(text("Receipt", "إيصال"))}</div>
+                <div class="label">Receipt</div>
                 <div class="number">${orderNumber(receipt.orderId)}</div>
-                <div class="date">${escapeHtml(formatDate(receipt.createdAt, locale))}</div>
+                <div class="date">${escapeHtml(formatDate(receipt.createdAt))}</div>
             </div>
         </header>
 
         <div class="status-row">
-            <span class="status ${statusClass(receipt.orderStatus)}">${escapeHtml(text("Order", "الطلب"))}: ${escapeHtml(statusLabel(receipt.orderStatus, locale))}</span>
-            <span class="status ${statusClass(receipt.paymentStatus)}">${escapeHtml(text("Payment", "الدفع"))}: ${escapeHtml(statusLabel(receipt.paymentStatus, locale))}</span>
+            <span class="status ${statusClass(receipt.orderStatus)}">Order: ${escapeHtml(receipt.orderStatus)}</span>
+            <span class="status ${statusClass(receipt.paymentStatus)}">Payment: ${escapeHtml(receipt.paymentStatus)}</span>
         </div>
 
         <section class="info-grid">
             <div class="info-card">
-                <div class="section-title">${escapeHtml(text("Billed to", "بيانات العميل"))}</div>
+                <div class="section-title">Billed to</div>
                 <p class="primary-text">${escapeHtml(receipt.customerName)}</p>
                 <p class="ltr">${escapeHtml(receipt.customerEmail)}</p>
                 ${receipt.customerPhone ? `<p class="ltr">${escapeHtml(receipt.customerPhone)}</p>` : ""}
                 ${destination ? `<p>${escapeHtml(destination)}</p>` : ""}
             </div>
             <div class="info-card">
-                <div class="section-title">${escapeHtml(text("Payment information", "معلومات الدفع"))}</div>
-                <p>${escapeHtml(text("Method", "الطريقة"))}: <strong>${escapeHtml(paymentMethodLabel(receipt.paymentMethod, locale))}</strong></p>
-                <p>${escapeHtml(text("Status", "الحالة"))}: <strong>${escapeHtml(statusLabel(receipt.paymentStatus, locale))}</strong></p>
-                <p>${escapeHtml(text("Currency", "العملة"))}: <strong>${escapeHtml(receipt.currency)}</strong></p>
+                <div class="section-title">Payment information</div>
+                <p>Method: <strong>${escapeHtml(paymentMethodLabel(receipt.paymentMethod))}</strong></p>
+                <p>Status: <strong>${escapeHtml(receipt.paymentStatus)}</strong></p>
+                <p>Currency: <strong>${escapeHtml(receipt.currency)}</strong></p>
             </div>
         </section>
 
@@ -411,10 +360,10 @@ td { padding: 14px 13px; border-top: 1px solid var(--line); font-size: 12.5px; v
             <table>
                 <thead><tr>
                     <th>#</th>
-                    <th>${escapeHtml(text("Item", "الصنف"))}</th>
-                    <th class="number">${escapeHtml(text("Qty", "الكمية"))}</th>
-                    <th class="number">${escapeHtml(text("Unit price", "سعر الوحدة"))}</th>
-                    <th class="number">${escapeHtml(text("Amount", "المبلغ"))}</th>
+                    <th>Item</th>
+                    <th class="number">Qty</th>
+                    <th class="number">Unit price</th>
+                    <th class="number">Amount</th>
                 </tr></thead>
                 <tbody>${rows}</tbody>
             </table>
@@ -424,23 +373,23 @@ td { padding: 14px 13px; border-top: 1px solid var(--line); font-size: 12.5px; v
 
         <section class="summary-grid">
             <div class="order-reference">
-                <strong>${escapeHtml(text("Order reference", "مرجع الطلب"))}: ${orderNumber(receipt.orderId)}</strong>
-                <p>${escapeHtml(text("Use this reference when contacting the merchant about this order.", "استخدم هذا المرجع عند التواصل مع التاجر بخصوص هذا الطلب."))}</p>
+                <strong>Order reference: ${orderNumber(receipt.orderId)}</strong>
+                <p>Use this reference when contacting the merchant about this order.</p>
             </div>
             <div class="totals">
-                <div><span>${escapeHtml(text("Subtotal", "المجموع الفرعي"))}</span><strong>${escapeHtml(formatMoney(receipt.subtotal, receipt.currency, locale))}</strong></div>
-                ${receipt.shippingAmount > 0 ? `<div><span>${escapeHtml(text("Delivery", "التوصيل"))}</span><strong>${escapeHtml(formatMoney(receipt.shippingAmount, receipt.currency, locale))}</strong></div>` : ""}
-                <div><span>${escapeHtml(text(receipt.paymentMethod === "Cash" ? "Pay now" : "Product payment", receipt.paymentMethod === "Cash" ? "الدفع الآن" : "دفع قيمة المنتجات"))}</span><strong>${escapeHtml(formatMoney(amountDueNow, receipt.currency, locale))}</strong></div>
-                ${cashDueOnDelivery > 0 ? `<div><span>${escapeHtml(text("Cash due on delivery", "المبلغ النقدي عند الاستلام"))}</span><strong>${escapeHtml(formatMoney(cashDueOnDelivery, receipt.currency, locale))}</strong></div>` : ""}
-                <div class="grand"><span>${escapeHtml(text("Total", "الإجمالي"))}</span><strong>${escapeHtml(formatMoney(receipt.totalAmount, receipt.currency, locale))}</strong></div>
+                <div><span>Subtotal</span><strong>${escapeHtml(formatMoney(receipt.subtotal, receipt.currency))}</strong></div>
+                ${receipt.shippingAmount > 0 ? `<div><span>Delivery</span><strong>${escapeHtml(formatMoney(receipt.shippingAmount, receipt.currency))}</strong></div>` : ""}
+                <div><span>${escapeHtml(receipt.paymentMethod === "Cash" ? "Pay now" : "Product payment")}</span><strong>${escapeHtml(formatMoney(amountDueNow, receipt.currency))}</strong></div>
+                ${cashDueOnDelivery > 0 ? `<div><span>Cash due on delivery</span><strong>${escapeHtml(formatMoney(cashDueOnDelivery, receipt.currency))}</strong></div>` : ""}
+                <div class="grand"><span>Total</span><strong>${escapeHtml(formatMoney(receipt.totalAmount, receipt.currency))}</strong></div>
             </div>
         </section>
 
         ${notes}
 
         <footer class="footer">
-            <span>${escapeHtml(text("Thank you for your order. Keep this document for your records.", "شكرًا لطلبك. احتفظ بهذا المستند لسجلاتك."))}</span>
-            <span>${escapeHtml(text("Generated", "تم الإنشاء"))}: ${escapeHtml(generatedAt)}</span>
+            <span>Thank you for your order. Keep this document for your records.</span>
+            <span>Generated: ${escapeHtml(generatedAt)}</span>
         </footer>
     </div>
 </article>

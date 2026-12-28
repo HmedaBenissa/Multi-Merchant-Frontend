@@ -9,8 +9,6 @@ import type {
     Product,
 } from "../../services/productApi";
 
-import { useI18n } from "../../i18n/I18nProvider";
-
 interface ProductDetailsModalProps {
     product: Product;
     currencyCode: string;
@@ -24,7 +22,6 @@ export default function ProductDetailsModal({
     onClose,
     onEdit,
 }: ProductDetailsModalProps) {
-    const { t } = useI18n();
     const variants = product.colors ?? [];
 
     function formatCurrency(
@@ -173,7 +170,7 @@ export default function ProductDetailsModal({
 
                             <p className="mt-2 text-lg font-semibold text-white">
                                 {product.stockQuantity}{" "}
-                                {product.productType === "Digital" ? t("codes available") : t("units")}
+                                {product.productType === "Digital" ? "codes available" : "units"}
                             </p>
                         </div>
                     </div>
@@ -183,14 +180,14 @@ export default function ProductDetailsModal({
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <p className="text-sm font-semibold text-violet-200">
-                                        {t("Variants")}
+                                        Variants
                                     </p>
                                     <p className="mt-1 text-xs text-slate-400">
-                                        {t("Each variant has its own price, unit cost, stock and images.")}
+                                        Each variant has its own price, unit cost, stock and images.
                                     </p>
                                 </div>
                                 <span className="rounded-full border border-violet-400/20 bg-violet-400/10 px-2.5 py-1 text-xs font-semibold text-violet-200">
-                                    {variants.length} {t("variants")}
+                                    {variants.length} variants
                                 </span>
                             </div>
 
@@ -240,25 +237,25 @@ export default function ProductDetailsModal({
                                                     </div>
                                                     <p className="mt-1 text-xs text-slate-500">
                                                         {primaryImage
-                                                            ? `${variant.imageUrls.length} ${t("variant images")}`
-                                                            : t("No variant image assigned")}
+                                                            ? `${variant.imageUrls.length} variant images`
+                                                            : "No variant image assigned"}
                                                     </p>
                                                 </div>
                                             </div>
 
                                             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                                                 <div className="rounded-lg bg-slate-900/70 px-2.5 py-2">
-                                                    <p className="text-[11px] text-slate-500">{t("Selling price")}</p>
+                                                    <p className="text-[11px] text-slate-500">Selling price</p>
                                                     <p className="mt-1 text-xs font-semibold text-white">{formatCurrency(variant.price)}</p>
                                                 </div>
                                                 <div className="rounded-lg bg-slate-900/70 px-2.5 py-2">
-                                                    <p className="text-[11px] text-slate-500">{t("Unit cost")}</p>
+                                                    <p className="text-[11px] text-slate-500">Unit cost</p>
                                                     <p className="mt-1 text-xs font-semibold text-white">
-                                                        {variant.unitCost === null ? t("Not provided") : formatCurrency(variant.unitCost)}
+                                                        {variant.unitCost === null ? "Not provided" : formatCurrency(variant.unitCost)}
                                                     </p>
                                                 </div>
                                                 <div className="rounded-lg bg-slate-900/70 px-2.5 py-2">
-                                                    <p className="text-[11px] text-slate-500">{t("Expected unit profit")}</p>
+                                                    <p className="text-[11px] text-slate-500">Expected unit profit</p>
                                                     <p className={[
                                                         "mt-1 text-xs font-semibold",
                                                         expectedProfit === null
@@ -267,16 +264,16 @@ export default function ProductDetailsModal({
                                                                 ? "text-emerald-300"
                                                                 : "text-red-300",
                                                     ].join(" ")}>
-                                                        {expectedProfit === null ? t("Not provided") : formatCurrency(expectedProfit)}
+                                                        {expectedProfit === null ? "Not provided" : formatCurrency(expectedProfit)}
                                                     </p>
                                                 </div>
                                                 <div className="rounded-lg bg-slate-900/70 px-2.5 py-2">
-                                                    <p className="text-[11px] text-slate-500">{t("Stock")}</p>
+                                                    <p className="text-[11px] text-slate-500">Stock</p>
                                                     <p className={[
                                                         "mt-1 text-xs font-semibold",
                                                         variant.stockQuantity > 0 ? "text-white" : "text-amber-300",
                                                     ].join(" ")}>
-                                                        {variant.stockQuantity} {t("units")}
+                                                        {variant.stockQuantity} units
                                                     </p>
                                                 </div>
                                             </div>
@@ -289,7 +286,7 @@ export default function ProductDetailsModal({
 
                     {product.productType === "Digital" ? (
                         <div className="mt-5 rounded-2xl border border-violet-500/20 bg-violet-500/5 p-4">
-                            <p className="text-xs font-medium text-violet-300">{t("Digital delivery")}</p>
+                            <p className="text-xs font-medium text-violet-300">Digital delivery</p>
                             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                                 {[
                                     ["Available", product.digitalAvailableCodeCount],
@@ -298,14 +295,14 @@ export default function ProductDetailsModal({
                                     ["Revoked", product.digitalRevokedCodeCount],
                                 ].map(([label, value]) => (
                                     <div key={String(label)} className="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-3">
-                                        <p className="text-[11px] text-slate-500">{t(String(label))}</p>
+                                        <p className="text-[11px] text-slate-500">{String(label)}</p>
                                         <p className="mt-1 text-sm font-semibold text-white">{Number(value)}</p>
                                     </div>
                                 ))}
                             </div>
                             {product.digitalInstructions && (
                                 <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-                                    <p className="text-xs text-slate-500">{t("Customer instructions")}</p>
+                                    <p className="text-xs text-slate-500">Customer instructions</p>
                                     <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-300">{product.digitalInstructions}</p>
                                 </div>
                             )}
@@ -365,7 +362,7 @@ export default function ProductDetailsModal({
                         <p className="mt-1 text-sm text-slate-300">
                             {new Date(
                                 product.updatedAt,
-                            ).toLocaleString()}
+                            ).toLocaleString("en-US")}
                         </p>
                     </div>
 

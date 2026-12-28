@@ -23,7 +23,6 @@ import {
 
 import AppLayout from "../Components/layout/AppLayout/AppLayout";
 import { useMerchant } from "../Context/MerchantContext";
-import { useI18n } from "../i18n/I18nProvider";
 import { updateMerchant } from "../services/merchantApi";
 import {
     getMerchantPaymentSettings,
@@ -46,7 +45,6 @@ function formatCategory(category: string): string {
 
 export default function MerchantSettingsPage() {
     const { getToken } = useAuth();
-    const { t } = useI18n();
     const { activeMerchant, replaceMerchant } = useMerchant();
 
     const [description, setDescription] = useState("");
@@ -139,9 +137,7 @@ export default function MerchantSettingsPage() {
                     setPaymentError(
                         exception instanceof Error
                             ? exception.message
-                            : t(
-                                  "Could not load payment settings.",
-                              ),
+                            : "Could not load payment settings.",
                     );
                 }
             })
@@ -154,7 +150,7 @@ export default function MerchantSettingsPage() {
         return () => {
             cancelled = true;
         };
-    }, [activeMerchant?.id, getToken, t]);
+    }, [activeMerchant?.id, getToken]);
 
     const hasChanges = activeMerchant
         ? description.trim() !== activeMerchant.description ||
@@ -207,11 +203,11 @@ export default function MerchantSettingsPage() {
         setSuccess(null);
 
         if (!normalizedDescription) {
-            setError(t("Store description is required."));
+            setError("Store description is required.");
             return;
         }
         if (!normalizedEmail) {
-            setError(t("Business email is required."));
+            setError("Business email is required.");
             return;
         }
         if (
@@ -219,7 +215,7 @@ export default function MerchantSettingsPage() {
                 normalizedEmail,
             )
         ) {
-            setError(t("Enter a valid business email."));
+            setError("Enter a valid business email.");
             return;
         }
         if (
@@ -227,9 +223,7 @@ export default function MerchantSettingsPage() {
             !/^\+218\d{7,9}$/.test(normalizedPhone)
         ) {
             setError(
-                t(
-                    "Enter a valid Libyan phone number.",
-                ),
+                "Enter a valid Libyan phone number.",
             );
             return;
         }
@@ -247,15 +241,13 @@ export default function MerchantSettingsPage() {
             );
             replaceMerchant(updatedMerchant);
             setSuccess(
-                t(
-                    "Store settings were updated successfully.",
-                ),
+                "Store settings were updated successfully.",
             );
         } catch (exception) {
             setError(
                 exception instanceof Error
                     ? exception.message
-                    : t("Could not update store settings."),
+                    : "Could not update store settings.",
             );
         } finally {
             setSaving(false);
@@ -276,26 +268,24 @@ export default function MerchantSettingsPage() {
 
         if (!cashEnabled && !bankTransferEnabled) {
             setPaymentError(
-                t("Enable at least one payment method."),
+                "Enable at least one payment method.",
             );
             return;
         }
         if (bankTransferEnabled) {
             if (!bankName.trim()) {
-                setPaymentError(t("Bank name is required."));
+                setPaymentError("Bank name is required.");
                 return;
             }
             if (!accountHolderName.trim()) {
                 setPaymentError(
-                    t("Account holder name is required."),
+                    "Account holder name is required.",
                 );
                 return;
             }
             if (!accountNumber.trim() && !iban.trim()) {
                 setPaymentError(
-                    t(
-                        "Provide an account number or IBAN.",
-                    ),
+                    "Provide an account number or IBAN.",
                 );
                 return;
             }
@@ -337,15 +327,13 @@ export default function MerchantSettingsPage() {
                 }),
             );
             setPaymentSuccess(
-                t(
-                    "Payment settings were updated successfully.",
-                ),
+                "Payment settings were updated successfully.",
             );
         } catch (exception) {
             setPaymentError(
                 exception instanceof Error
                     ? exception.message
-                    : t("Could not update payment settings."),
+                    : "Could not update payment settings.",
             );
         } finally {
             setPaymentSaving(false);
@@ -430,9 +418,7 @@ export default function MerchantSettingsPage() {
                                         size={16}
                                         className="mb-2"
                                     />
-                                    {t(
-                                        "Bank details are shown only on the published checkout. Customers copy them to complete the transfer before delivery.",
-                                    )}
+                                    Bank details are shown only on the published checkout. Customers copy them to complete the transfer before delivery.
                                 </div>
                             </div>
                         </aside>
@@ -570,10 +556,10 @@ export default function MerchantSettingsPage() {
                                     <Landmark size={21} />
                                 </div>
                                 <h2 className="mt-5 text-xl font-semibold text-white">
-                                    {t("Payment methods")}
+                                    Payment methods
                                 </h2>
                                 <p className="mt-1 text-sm leading-6 text-slate-400">
-                                    {t("Choose how customers can pay. Bank transfer customers receive your account details at checkout. Digital orders require an uploaded transfer receipt before payment can be approved.")}
+                                    Choose how customers can pay. Bank transfer customers receive your account details at checkout. Digital orders require an uploaded transfer receipt before payment can be approved.
                                 </p>
 
                                 {paymentError && (
@@ -593,7 +579,7 @@ export default function MerchantSettingsPage() {
                                             size={18}
                                             className="animate-spin"
                                         />
-                                        {t("Loading payment settings...")}
+                                        Loading payment settings...
                                     </div>
                                 ) : (
                                     <>
@@ -615,10 +601,10 @@ export default function MerchantSettingsPage() {
                                                         <Banknote
                                                             size={17}
                                                         />
-                                                        {t("Cash on delivery")}
+                                                        Cash on delivery
                                                     </span>
                                                     <span className="mt-1 block text-xs leading-5 text-slate-500">
-                                                        {t("The order remains unpaid until cash collection is confirmed.")}
+                                                        The order remains unpaid until cash collection is confirmed.
                                                     </span>
                                                 </span>
                                             </label>
@@ -642,10 +628,10 @@ export default function MerchantSettingsPage() {
                                                         <Landmark
                                                             size={17}
                                                         />
-                                                        {t("Bank transfer")}
+                                                        Bank transfer
                                                     </span>
                                                     <span className="mt-1 block text-xs leading-5 text-slate-500">
-                                                        {t("Customers see your bank details and upload a receipt.")}
+                                                        Customers see your bank details and upload a receipt.
                                                     </span>
                                                 </span>
                                             </label>
@@ -656,7 +642,7 @@ export default function MerchantSettingsPage() {
                                                 <div className="grid gap-4 sm:grid-cols-2">
                                                     <label className="block">
                                                         <span className="text-sm font-medium text-slate-300">
-                                                            {t("Bank name")}
+                                                            Bank name
                                                         </span>
                                                         <input
                                                             value={
@@ -677,7 +663,7 @@ export default function MerchantSettingsPage() {
                                                     </label>
                                                     <label className="block">
                                                         <span className="text-sm font-medium text-slate-300">
-                                                            {t("Account holder name")}
+                                                            Account holder name
                                                         </span>
                                                         <input
                                                             value={
@@ -698,7 +684,7 @@ export default function MerchantSettingsPage() {
                                                     </label>
                                                     <label className="block">
                                                         <span className="text-sm font-medium text-slate-300">
-                                                            {t("Account number")}
+                                                            Account number
                                                         </span>
                                                         <input
                                                             value={
@@ -720,7 +706,7 @@ export default function MerchantSettingsPage() {
                                                     </label>
                                                     <label className="block">
                                                         <span className="text-sm font-medium text-slate-300">
-                                                            {t("IBAN")}
+                                                            IBAN
                                                         </span>
                                                         <input
                                                             value={iban}
@@ -753,8 +739,8 @@ export default function MerchantSettingsPage() {
                                                 className="rounded-xl bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
                                             >
                                                 {paymentSaving
-                                                    ? t("Saving payment settings...")
-                                                    : t("Save payment settings")}
+                                                    ? "Saving payment settings..."
+                                                    : "Save payment settings"}
                                             </button>
                                         </div>
                                     </>

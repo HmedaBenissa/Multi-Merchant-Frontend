@@ -7,7 +7,7 @@ import {
     CreditCard,
     Headphones,
     Heart,
-    Languages,
+
     Menu,
     Minus,
     PackageCheck,
@@ -34,10 +34,6 @@ import {
 import type {
     StorefrontProduct,
 } from "../services/storefrontApi";
-
-import {
-    useI18n,
-} from "../i18n/I18nProvider";
 
 import {
     useStorefrontRuntime,
@@ -103,10 +99,6 @@ export function HeaderSection({
     navStyle,
     navigation,
 }: PropsOf<"Header">) {
-    const {
-        locale,
-        toggleLocale,
-    } = useI18n();
 
     const {
         cartCount,
@@ -410,9 +402,7 @@ export function HeaderSection({
                                             </strong>
                                             {item.colorName ? (
                                                 <small>
-                                                    {locale === "ar"
-                                                        ? `اللون: ${item.colorName}`
-                                                        : `Color: ${item.colorName}`}
+                                                    {`Color: ${item.colorName}`}
                                                 </small>
                                             ) : null}
                                             <span>
@@ -597,29 +587,6 @@ export function HeaderSection({
                     </nav>
 
                     <div className="sf-header__actions">
-                        <button
-                            type="button"
-                            className="sf-language-switcher"
-                            onClick={toggleLocale}
-                            aria-label={
-                                locale === "ar"
-                                    ? "التبديل إلى الإنجليزية"
-                                    : "Switch to Arabic"
-                            }
-                            title={
-                                locale === "ar"
-                                    ? "التبديل إلى الإنجليزية"
-                                    : "Switch to Arabic"
-                            }
-                            data-no-translate
-                        >
-                            <Languages size={17} />
-                            <span>
-                                {locale === "ar"
-                                    ? "EN"
-                                    : "العربية"}
-                            </span>
-                        </button>
 
                         {showSearch && (
                             <button
@@ -933,7 +900,6 @@ function ProductCard({
         addToCart,
         navigateTo,
     } = useStorefrontRuntime();
-    const { locale } = useI18n();
 
     const [liked, setLiked] =
         useState(false);
@@ -1054,7 +1020,6 @@ function ProductCard({
                     <span>
                         {productAvailabilityLabel(
                             product,
-                            locale,
                         )}
                     </span>
                 </div>

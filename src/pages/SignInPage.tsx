@@ -1,17 +1,11 @@
 import { SignIn } from "@clerk/react";
 
 import smartMasarLogo from "../assets/brand/smartmasar-logo-navy.png";
-import LanguageSwitcher
-    from "../Components/LanguageSwitcher";
-import { useI18n } from "../i18n/I18nProvider";
 
 export default function SignInPage() {
-    const { locale } = useI18n();
-    const isArabic = locale === "ar";
 
     return (
         <main className="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-[#F4F6F7] px-5 pb-10 pt-24 sm:py-10">
-            <LanguageSwitcher className="absolute end-5 top-5 z-20 !border-[#0B1F33] !bg-white !text-[#0B1F33] !shadow-none hover:!border-[#D98A16] hover:!bg-[#FFF8EA] hover:!text-[#0B1F33] sm:end-8 sm:top-8" />
 
             <div className="pointer-events-none absolute inset-x-0 top-0 h-3 bg-[#D98A16]" />
             <div className="pointer-events-none absolute bottom-0 start-0 h-[44%] w-[38%] border-e border-t border-[#0B1F33]/10" />
@@ -23,13 +17,11 @@ export default function SignInPage() {
                     <img src={smartMasarLogo} alt="SmartMasar" className="mx-auto mb-5 w-28" />
 
                     <h1 className="text-2xl font-bold tracking-tight text-[#0B1F33]">
-                        {isArabic ? "مرحباً بعودتك" : "Welcome back"}
+                        Welcome back
                     </h1>
 
                     <p className="mt-2 text-sm text-slate-500">
-                        {isArabic
-                            ? "سجّل الدخول للمتابعة إلى سمارت مسار"
-                            : "Sign in to continue to Smart Masar"}
+                        Sign in to continue to Smart Masar
                     </p>
                 </header>
 

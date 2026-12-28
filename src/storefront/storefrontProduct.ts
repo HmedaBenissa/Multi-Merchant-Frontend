@@ -79,31 +79,23 @@ export function productStartingPrice(product: StorefrontProduct): number {
 
 export function productAvailabilityLabel(
     product: StorefrontProduct,
-    locale: "en" | "ar" = "en",
 ): string {
     if (!isProductAvailable(product)) {
-        return locale === "ar" ? "غير متوفر" : "Out of stock";
+        return "Out of stock";
     }
 
     if (product.productType === "Digital") {
         if (product.stockQuantity <= 5) {
-            if (locale === "ar") {
-                if (product.stockQuantity === 1) return "متبقي كود واحد فقط";
-                if (product.stockQuantity === 2) return "متبقي كودان فقط";
-                return `متبقي ${product.stockQuantity} أكواد فقط`;
-            }
             return `Only ${product.stockQuantity} code${product.stockQuantity === 1 ? "" : "s"} left`;
         }
-        return locale === "ar" ? "تسليم رقمي" : "Digital delivery";
+        return "Digital delivery";
     }
 
     if (product.stockQuantity <= 5) {
-        return locale === "ar"
-            ? `متبقي ${product.stockQuantity} فقط`
-            : `Only ${product.stockQuantity} left`;
+        return `Only ${product.stockQuantity} left`;
     }
 
-    return locale === "ar" ? "متوفر" : "In stock";
+    return "In stock";
 }
 
 export function getPrimaryProductImage(

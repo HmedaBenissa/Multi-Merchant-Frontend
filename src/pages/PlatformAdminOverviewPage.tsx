@@ -13,7 +13,6 @@ import {
     type LucideIcon,
 } from "lucide-react";
 
-import { useI18n } from "../i18n/I18nProvider";
 import {
     getPlatformAdminOverview,
     type PlatformAdminOverview,
@@ -22,18 +21,18 @@ import {
 
 const PAGE_SIZE = 20;
 
-function formatAmount(value: number, currency: string, locale: "ar" | "en") {
-    const amount = new Intl.NumberFormat(locale === "ar" ? "ar-LY" : "en", {
+function formatAmount(value: number, currency: string) {
+    const amount = new Intl.NumberFormat("en", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
     }).format(value ?? 0);
 
-    return `${locale === "ar" && currency === "LYD" ? "د.ل" : currency} ${amount}`;
+    return `${currency} ${amount}`;
 }
 
-function formatDate(value: string | null, locale: "ar" | "en") {
+function formatDate(value: string | null) {
     if (!value) return "—";
-    return new Intl.DateTimeFormat(locale === "ar" ? "ar-LY" : "en-GB", {
+    return new Intl.DateTimeFormat("en-GB", {
         dateStyle: "medium",
         timeStyle: "short",
     }).format(new Date(value));
@@ -50,7 +49,7 @@ function StatusPill({ value }: { value: string }) {
     return <span className={`inline-flex whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold ${statusClass(value)}`}>{value}</span>;
 }
 
-function MerchantRow({ merchant, locale }: { merchant: PlatformMerchantOverview; locale: "ar" | "en" }) {
+function MerchantRow({ merchant }: { merchant: PlatformMerchantOverview }) {
     return (
         <tr className="border-t border-slate-800 align-top">
             <td className="p-4">
@@ -60,17 +59,16 @@ function MerchantRow({ merchant, locale }: { merchant: PlatformMerchantOverview;
             <td className="p-4"><StatusPill value={merchant.storefrontStatus} /></td>
             <td className="p-4"><StatusPill value={merchant.subscriptionStatus} /></td>
             <td className="p-4 font-semibold text-slate-100">{merchant.ordersLast30Days}</td>
-            <td className="p-4 font-semibold text-slate-100">{formatAmount(merchant.paidRevenueLast30Days, merchant.currencyCode, locale)}</td>
+            <td className="p-4 font-semibold text-slate-100">{formatAmount(merchant.paidRevenueLast30Days, merchant.currencyCode)}</td>
             <td className="p-4 text-slate-200">{merchant.openOrderCount}</td>
             <td className="p-4 text-slate-200">{merchant.awaitingPaymentReviewCount}</td>
-            <td className="p-4 text-xs text-slate-400">{formatDate(merchant.lastOrderAt, locale)}</td>
+            <td className="p-4 text-xs text-slate-400">{formatDate(merchant.lastOrderAt)}</td>
         </tr>
     );
 }
 
 export default function PlatformAdminOverviewPage() {
     const { getToken } = useAuth();
-    const { locale } = useI18n();
     const [overview, setOverview] = useState<PlatformAdminOverview | null>(null);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
@@ -142,7 +140,7 @@ export default function PlatformAdminOverviewPage() {
                                     <h2 className="text-lg font-bold text-white">Paid sales, last 30 days</h2>
                                     <p className="mt-1 text-sm text-slate-400">Currencies are intentionally kept separate and never combined.</p>
                                 </div>
-                                <span className="text-xs text-slate-500">Generated {formatDate(overview.generatedAt, locale)}</span>
+                                <span className="text-xs text-slate-500">Generated {formatDate(overview.generatedAt)}</span>
                             </div>
                             {summary.paidRevenueLast30Days.length === 0 ? (
                                 <p className="mt-5 text-sm text-slate-400">No paid sales recorded in this period.</p>
@@ -151,7 +149,7 @@ export default function PlatformAdminOverviewPage() {
                                     {summary.paidRevenueLast30Days.map((revenue) => (
                                         <div key={revenue.currencyCode} className="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
                                             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{revenue.currencyCode}</p>
-                                            <p className="mt-2 text-xl font-bold text-white">{formatAmount(revenue.revenue, revenue.currencyCode, locale)}</p>
+                                            <p className="mt-2 text-xl font-bold text-white">{formatAmount(revenue.revenue, revenue.currencyCode)}</p>
                                         </div>
                                     ))}
                                 </div>
@@ -177,7 +175,7 @@ export default function PlatformAdminOverviewPage() {
                                                     <th className="p-4 font-semibold">Merchant</th><th className="p-4 font-semibold">Storefront</th><th className="p-4 font-semibold">Subscription</th><th className="p-4 font-semibold">Orders (30d)</th><th className="p-4 font-semibold">Paid sales (30d)</th><th className="p-4 font-semibold">Open</th><th className="p-4 font-semibold">Reviews</th><th className="p-4 font-semibold">Last order</th>
                                                 </tr>
                                             </thead>
-                                            <tbody>{overview.merchants.items.map((merchant) => <MerchantRow key={merchant.merchantId} merchant={merchant} locale={locale} />)}</tbody>
+                                            <tbody>{overview.merchants.items.map((merchant) => <MerchantRow key={merchant.merchantId} merchant={merchant} />)}</tbody>
                                         </table>
                                     </div>
                                     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 p-4 text-sm text-slate-400">

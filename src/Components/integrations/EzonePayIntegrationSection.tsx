@@ -26,7 +26,6 @@ import {
 
 import { useMerchant } from "../../Context/MerchantContext";
 import { useIntegrationStatuses } from "./IntegrationsWorkspaceLayout";
-import { useI18n } from "../../i18n/I18nProvider";
 import { ApiError } from "../../services/apiClient";
 import {
     connectEzonePay,
@@ -97,7 +96,6 @@ function statusPresentation(connection: EzonePayConnection | null) {
 export default function EzonePayIntegrationSection() {
     const { getToken } = useAuth();
     const { activeMerchant } = useMerchant();
-    const { t } = useI18n();
     const { refreshStatuses } = useIntegrationStatuses();
     const merchantId = activeMerchant?.id;
 
@@ -180,7 +178,7 @@ export default function EzonePayIntegrationSection() {
 
     async function disconnect() {
         if (!merchantId) return;
-        if (!window.confirm(t("Disconnect Ezone Pay from this store? Existing payment records will be kept."))) {
+        if (!window.confirm("Disconnect Ezone Pay from this store? Existing payment records will be kept.")) {
             return;
         }
         setWorkingAction("disconnect");
@@ -220,15 +218,15 @@ export default function EzonePayIntegrationSection() {
                                 <h2 className="text-2xl font-bold tracking-tight text-white">Ezone Pay</h2>
                                 <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${status.classes}`}>
                                     {connection?.checkoutReady ? <CheckCircle2 size={13} /> : <CircleAlert size={13} />}
-                                    {t(status.label)}
+                                    {status.label}
                                 </span>
                             </div>
                             <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-400">
-                                {t("Accept hosted online payments for product totals. Delivery remains payable in cash when the order arrives.")}
+                                Accept hosted online payments for product totals. Delivery remains payable in cash when the order arrives.
                             </p>
                             <p className="mt-2 flex max-w-3xl items-start gap-2 text-xs leading-5 text-slate-500">
                                 <Info className="mt-0.5 shrink-0" size={14} />
-                                <span>{t("Payment processing is provided by Ezone Pay and is subject to your Ezone Pay account terms.")}</span>
+                                <span>Payment processing is provided by Ezone Pay and is subject to your Ezone Pay account terms.</span>
                             </p>
                         </div>
                     </div>
@@ -242,7 +240,7 @@ export default function EzonePayIntegrationSection() {
                                 className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:border-slate-600 disabled:opacity-50"
                             >
                                 {workingAction === "verify" ? <LoaderCircle className="animate-spin" size={16} /> : <RefreshCw size={16} />}
-                                {t("Verify")}
+                                Verify
                             </button>
                             <button
                                 type="button"
@@ -251,7 +249,7 @@ export default function EzonePayIntegrationSection() {
                                 className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-sm font-semibold text-rose-300 hover:bg-rose-500/15 disabled:opacity-50"
                             >
                                 {workingAction === "disconnect" ? <LoaderCircle className="animate-spin" size={16} /> : <Unplug size={16} />}
-                                {t("Disconnect")}
+                                Disconnect
                             </button>
                         </div>
                     )}
@@ -260,34 +258,34 @@ export default function EzonePayIntegrationSection() {
                 {error && (
                     <div className="flex items-start gap-3 rounded-2xl border border-rose-500/25 bg-rose-500/10 p-4 text-sm text-rose-200">
                         <CircleAlert className="mt-0.5 shrink-0" size={18} />
-                        <span>{t(error)}</span>
+                        <span>{error}</span>
                     </div>
                 )}
                 {notice && (
                     <div className="flex items-start gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 text-sm text-emerald-200">
                         <CheckCircle2 className="mt-0.5 shrink-0" size={18} />
-                        <span>{t(notice)}</span>
+                        <span>{notice}</span>
                     </div>
                 )}
 
                 {loading ? (
                     <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-950/40 p-5 text-sm text-slate-400">
                         <LoaderCircle className="animate-spin" size={18} />
-                        {t("Loading Ezone Pay connection...")}
+                        Loading Ezone Pay connection...
                     </div>
                 ) : !connection?.connected ? (
                     <form onSubmit={submitConnection} className="rounded-2xl border border-slate-800 bg-slate-950/40 p-5 sm:p-6">
                         <div className="flex items-start gap-3">
                             <KeyRound className="mt-0.5 text-cyan-300" size={20} />
                             <div>
-                                <h3 className="font-semibold text-white">{t("Connect merchant account")}</h3>
+                                <h3 className="font-semibold text-white">Connect merchant account</h3>
                                 <p className="mt-1 text-sm leading-6 text-slate-400">
-                                    {t("Create an API key in the merchant's Ezone Pay dashboard with payment-link creation/view and payment-view permissions. The key is encrypted by the backend and never returned to the browser.")}
+                                    Create an API key in the merchant's Ezone Pay dashboard with payment-link creation/view and payment-view permissions. The key is encrypted by the backend and never returned to the browser.
                                 </p>
                             </div>
                         </div>
                         <label className="mt-5 block text-sm font-medium text-slate-300">
-                            {t("Ezone Pay API key")}
+                            Ezone Pay API key
                             <div className="mt-2 flex overflow-hidden rounded-xl border border-slate-700 bg-slate-950 focus-within:border-cyan-500/60">
                                 <input
                                     type={showApiKey ? "text" : "password"}
@@ -302,7 +300,7 @@ export default function EzonePayIntegrationSection() {
                                     type="button"
                                     onClick={() => setShowApiKey((value) => !value)}
                                     className="grid w-12 place-items-center text-slate-400 hover:text-white"
-                                    aria-label={showApiKey ? t("Hide API key") : t("Show API key")}
+                                    aria-label={showApiKey ? "Hide API key" : "Show API key"}
                                 >
                                     {showApiKey ? <EyeOff size={17} /> : <Eye size={17} />}
                                 </button>
@@ -314,7 +312,7 @@ export default function EzonePayIntegrationSection() {
                             className="mt-4 inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {workingAction === "connect" ? <LoaderCircle className="animate-spin" size={17} /> : <ShieldCheck size={17} />}
-                            {t("Connect Ezone Pay")}
+                            Connect Ezone Pay
                         </button>
                     </form>
                 ) : (
@@ -322,9 +320,9 @@ export default function EzonePayIntegrationSection() {
                         <div className="rounded-2xl border border-slate-800 bg-slate-950/40 p-5 sm:p-6">
                             <div className="flex items-start justify-between gap-4">
                                 <div>
-                                    <h3 className="font-semibold text-white">{t("Customer payment methods")}</h3>
+                                    <h3 className="font-semibold text-white">Customer payment methods</h3>
                                     <p className="mt-1 text-sm leading-6 text-slate-400">
-                                        {t("Disable any Ezone Pay methods that should not be offered on the hosted payment page.")}
+                                        Disable any Ezone Pay methods that should not be offered on the hosted payment page.
                                     </p>
                                 </div>
                                 <CreditCard className="shrink-0 text-cyan-300" size={20} />
@@ -355,7 +353,7 @@ export default function EzonePayIntegrationSection() {
                                     );
                                 })}
                                 {connection.paymentMethods.length === 0 && (
-                                    <p className="text-sm text-slate-400">{t("No Ezone Pay payment methods were returned.")}</p>
+                                    <p className="text-sm text-slate-400">No Ezone Pay payment methods were returned.</p>
                                 )}
                             </div>
                             <button
@@ -365,21 +363,21 @@ export default function EzonePayIntegrationSection() {
                                 className="mt-5 inline-flex items-center gap-2 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2.5 text-sm font-semibold text-cyan-200 hover:bg-cyan-500/15 disabled:opacity-50"
                             >
                                 {workingAction === "settings" ? <LoaderCircle className="animate-spin" size={16} /> : <Save size={16} />}
-                                {t("Save payment methods")}
+                                Save payment methods
                             </button>
                         </div>
 
                         <div className="space-y-4">
                             <div className="rounded-2xl border border-slate-800 bg-slate-950/40 p-5">
-                                <h3 className="font-semibold text-white">{t("Connection details")}</h3>
+                                <h3 className="font-semibold text-white">Connection details</h3>
                                 <dl className="mt-4 space-y-3 text-sm">
-                                    <div className="flex justify-between gap-4"><dt className="text-slate-500">{t("API key")}</dt><dd className="font-mono text-slate-200">{connection.apiKeyPrefix ?? "-"}…</dd></div>
-                                    <div className="flex justify-between gap-4"><dt className="text-slate-500">{t("Webhook")}</dt><dd className={connection.webhookActive ? "text-emerald-300" : "text-amber-300"}>{connection.webhookActive ? t("Active") : t("Not active")}</dd></div>
-                                    <div className="flex justify-between gap-4"><dt className="text-slate-500">{t("Checkout")}</dt><dd className={connection.checkoutReady ? "text-emerald-300" : "text-amber-300"}>{connection.checkoutReady ? t("Visible") : t("Hidden")}</dd></div>
+                                    <div className="flex justify-between gap-4"><dt className="text-slate-500">API key</dt><dd className="font-mono text-slate-200">{connection.apiKeyPrefix ?? "-"}…</dd></div>
+                                    <div className="flex justify-between gap-4"><dt className="text-slate-500">Webhook</dt><dd className={connection.webhookActive ? "text-emerald-300" : "text-amber-300"}>{connection.webhookActive ? "Active" : "Not active"}</dd></div>
+                                    <div className="flex justify-between gap-4"><dt className="text-slate-500">Checkout</dt><dd className={connection.checkoutReady ? "text-emerald-300" : "text-amber-300"}>{connection.checkoutReady ? "Visible" : "Hidden"}</dd></div>
                                 </dl>
                                 {!connection.checkoutReady && (
                                     <p className="mt-4 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs leading-5 text-amber-200">
-                                        {t(connection.lastErrorMessage ?? "Ezone Pay remains hidden until the public HTTPS webhook is configured and active.")}
+                                        {connection.lastErrorMessage ?? "Ezone Pay remains hidden until the public HTTPS webhook is configured and active."}
                                     </p>
                                 )}
                             </div>
@@ -387,9 +385,9 @@ export default function EzonePayIntegrationSection() {
                                 <div className="flex items-start gap-3">
                                     <KeyRound className="mt-0.5 shrink-0 text-cyan-300" size={18} />
                                     <div>
-                                        <h3 className="font-semibold text-white">{t("Replace API key")}</h3>
+                                        <h3 className="font-semibold text-white">Replace API key</h3>
                                         <p className="mt-1 text-xs leading-5 text-slate-400">
-                                            {t("Use this when the current key expires, is revoked, or belongs to the wrong merchant account.")}
+                                            Use this when the current key expires, is revoked, or belongs to the wrong merchant account.
                                         </p>
                                     </div>
                                 </div>
@@ -402,13 +400,13 @@ export default function EzonePayIntegrationSection() {
                                         spellCheck={false}
                                         placeholder="epk_................."
                                         className="min-w-0 flex-1 bg-transparent px-4 py-3 text-sm text-white outline-none"
-                                        aria-label={t("New Ezone Pay API key")}
+                                        aria-label="New Ezone Pay API key"
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setShowApiKey((value) => !value)}
                                         className="grid w-12 place-items-center text-slate-400 hover:text-white"
-                                        aria-label={showApiKey ? t("Hide API key") : t("Show API key")}
+                                        aria-label={showApiKey ? "Hide API key" : "Show API key"}
                                     >
                                         {showApiKey ? <EyeOff size={17} /> : <Eye size={17} />}
                                     </button>
@@ -419,7 +417,7 @@ export default function EzonePayIntegrationSection() {
                                     className="mt-3 inline-flex items-center gap-2 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2.5 text-sm font-semibold text-cyan-200 hover:bg-cyan-500/15 disabled:opacity-50"
                                 >
                                     {workingAction === "connect" ? <LoaderCircle className="animate-spin" size={16} /> : <ShieldCheck size={16} />}
-                                    {t("Save new key")}
+                                    Save new key
                                 </button>
                             </form>
                             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
@@ -430,7 +428,7 @@ export default function EzonePayIntegrationSection() {
                                     className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-200 hover:border-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     {workingAction === "test" ? <LoaderCircle className="animate-spin" size={16} /> : <TestTube2 size={16} />}
-                                    {t("Test webhook")}
+                                    Test webhook
                                 </button>
                                 <button
                                     type="button"
@@ -440,7 +438,7 @@ export default function EzonePayIntegrationSection() {
                                         setError(null);
                                         setNotice(null);
                                         void reconcileEzonePay(getToken, merchantId)
-                                            .then((result) => setNotice(t(`Reconciliation checked ${result.inspected} payment(s), confirmed ${result.paid}, expired ${result.expired}, and failed ${result.failed}.`)))
+                                            .then((result) => setNotice(`Reconciliation checked ${result.inspected} payment(s), confirmed ${result.paid}, expired ${result.expired}, and failed ${result.failed}.`))
                                             .catch((exception) => setError(friendlyError(exception)))
                                             .finally(() => setWorkingAction(null));
                                     }}
@@ -448,7 +446,7 @@ export default function EzonePayIntegrationSection() {
                                     className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-200 hover:border-slate-600 disabled:opacity-50"
                                 >
                                     {workingAction === "reconcile" ? <LoaderCircle className="animate-spin" size={16} /> : <RefreshCw size={16} />}
-                                    {t("Reconcile payments")}
+                                    Reconcile payments
                                 </button>
                             </div>
                         </div>

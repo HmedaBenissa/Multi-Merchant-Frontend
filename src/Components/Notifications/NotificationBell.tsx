@@ -31,10 +31,6 @@ import {
 } from "../../Context/MerchantContext";
 
 import {
-    useI18n,
-} from "../../i18n/I18nProvider";
-
-import {
     getMerchantNotifications,
     markAllMerchantNotificationsRead,
     markMerchantNotificationRead,
@@ -78,14 +74,13 @@ function notificationIcon(
 
 function relativeTime(
     value: string,
-    locale: "ar" | "en",
 ): string {
     const timestamp = new Date(value).getTime();
     const differenceSeconds = Math.round(
         (timestamp - Date.now()) / 1000,
     );
     const formatter = new Intl.RelativeTimeFormat(
-        locale === "ar" ? "ar" : "en",
+        "en",
         { numeric: "auto" },
     );
 
@@ -121,10 +116,6 @@ export default function NotificationBell() {
     const {
         getToken,
     } = useAuth();
-    const {
-        locale,
-        t,
-    } = useI18n();
     const navigate = useNavigate();
 
     const merchantId = activeMerchant?.id ?? null;
@@ -162,34 +153,32 @@ export default function NotificationBell() {
                 MerchantNotification["type"],
                 string
             > = {
-                ORDER_RECEIVED: t("New order received"),
-                ORDER_CONFIRMED: t("Order confirmed"),
-                ORDER_COMPLETED: t("Order completed"),
-                ORDER_CANCELLED: t("Order cancelled"),
-                PAYMENT_PROOF_SUBMITTED: t("Bank transfer proof submitted"),
-                PAYMENT_PAID: t("Payment received"),
-                PAYMENT_FAILED: t("Payment failed"),
-                PAYMENT_REFUNDED: t("Payment refunded"),
-                DARB_SHIPMENT_CREATED: t("Darb shipment created"),
-                DARB_SHIPMENT_FAILED: t("Darb shipment failed"),
-                DARB_SHIPMENT_CANCELLED: t("Darb shipment cancelled"),
-                DARB_SHIPMENT_STATUS_UPDATED: t("Darb shipment updated"),
+                ORDER_RECEIVED: "New order received",
+                ORDER_CONFIRMED: "Order confirmed",
+                ORDER_COMPLETED: "Order completed",
+                ORDER_CANCELLED: "Order cancelled",
+                PAYMENT_PROOF_SUBMITTED: "Bank transfer proof submitted",
+                PAYMENT_PAID: "Payment received",
+                PAYMENT_FAILED: "Payment failed",
+                PAYMENT_REFUNDED: "Payment refunded",
+                DARB_SHIPMENT_CREATED: "Darb shipment created",
+                DARB_SHIPMENT_FAILED: "Darb shipment failed",
+                DARB_SHIPMENT_CANCELLED: "Darb shipment cancelled",
+                DARB_SHIPMENT_STATUS_UPDATED: "Darb shipment updated",
             };
 
             const details = [
                 orderNumber,
                 notification.customerName,
                 notification.remoteStatus
-                    ? t(
-                          notification.remoteStatus
+                    ? notification.remoteStatus
                               .split("-")
                               .map(
                                   (part) =>
                                       part.charAt(0).toUpperCase() +
                                       part.slice(1),
                               )
-                              .join(" "),
-                      )
+                              .join(" ")
                     : null,
             ].filter(Boolean);
 
@@ -198,7 +187,7 @@ export default function NotificationBell() {
                 message: details.join(" · "),
             };
         },
-        [t],
+        [],
     );
 
     const showBrowserNotification = useCallback(
@@ -307,7 +296,7 @@ export default function NotificationBell() {
                         setError(
                             exception instanceof Error
                                 ? exception.message
-                                : t("Could not load notifications."),
+                                : "Could not load notifications.",
                         );
                     }
                 } finally {
@@ -333,7 +322,6 @@ export default function NotificationBell() {
             getToken,
             merchantId,
             showBrowserNotification,
-            t,
         ],
     );
 
@@ -412,9 +400,9 @@ export default function NotificationBell() {
     const unreadLabel = useMemo(
         () =>
             unreadCount === 1
-                ? t("1 unread notification")
-                : `${unreadCount} ${t("unread notifications")}`,
-        [t, unreadCount],
+                ? "1 unread notification"
+                : `${unreadCount} unread notifications`,
+        [unreadCount],
     );
 
     async function markRead(
@@ -486,7 +474,7 @@ export default function NotificationBell() {
         >
             <button
                 type="button"
-                aria-label={t("Notifications")}
+                aria-label="Notifications"
                 aria-expanded={open}
                 onClick={() => {
                     setOpen((current) => !current);
@@ -512,19 +500,19 @@ export default function NotificationBell() {
                     <header className="flex items-start justify-between gap-4 border-b border-slate-800 px-4 py-4">
                         <div>
                             <h2 className="font-semibold text-white">
-                                {t("Notifications")}
+                                Notifications
                             </h2>
                             <p className="mt-1 text-xs text-slate-500">
                                 {hasUnread
                                     ? unreadLabel
-                                    : t("You are all caught up.")}
+                                    : "You are all caught up."}
                             </p>
                         </div>
 
                         <div className="flex items-center gap-2">
                             <button
                                 type="button"
-                                title={t("Refresh notifications")}
+                                title="Refresh notifications"
                                 onClick={() =>
                                     void loadNotifications()
                                 }
@@ -543,7 +531,7 @@ export default function NotificationBell() {
                             {hasUnread && (
                                 <button
                                     type="button"
-                                    title={t("Mark all as read")}
+                                    title="Mark all as read"
                                     onClick={() =>
                                         void markAllRead()
                                     }
@@ -564,7 +552,7 @@ export default function NotificationBell() {
                             className="flex w-full items-center justify-between gap-3 border-b border-slate-800 bg-violet-500/[0.06] px-4 py-3 text-start text-xs text-violet-200 transition hover:bg-violet-500/10"
                         >
                             <span>
-                                {t("Enable browser alerts while the dashboard is open")}
+                                Enable browser alerts while the dashboard is open
                             </span>
                             <Bell size={15} />
                         </button>
@@ -586,10 +574,10 @@ export default function NotificationBell() {
                                             <Bell size={20} />
                                         </div>
                                         <p className="mt-4 text-sm font-medium text-slate-300">
-                                            {t("No notifications yet")}
+                                            No notifications yet
                                         </p>
                                         <p className="mt-1 text-xs leading-5 text-slate-600">
-                                            {t("Order and delivery updates will appear here.")}
+                                            Order and delivery updates will appear here.
                                         </p>
                                     </div>
                                 </div>
@@ -652,7 +640,6 @@ export default function NotificationBell() {
                                             <Clock3 size={12} />
                                             {relativeTime(
                                                 notification.createdAt,
-                                                locale,
                                             )}
                                         </p>
                                     </div>

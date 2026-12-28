@@ -422,7 +422,7 @@ export default function PlatformAdminSubscriptionsPage() {
                                                     <td className="p-4">{payment.paymentMethod === "EzonePay" ? "Ezone Pay" : "Bank transfer"}</td>
                                                     <td className="p-4">{payment.currency} {payment.amount.toFixed(2)}</td>
                                                     <td className="p-4"><span className={payment.status === "Paid" ? "text-emerald-300" : "text-amber-300"}>{payment.status}</span></td>
-                                                    <td className="p-4 text-slate-400">{payment.paidAt ? new Date(payment.paidAt).toLocaleString() : "—"}</td>
+                                                    <td className="p-4 text-slate-400">{payment.paidAt ? new Date(payment.paidAt).toLocaleString("en-US") : "—"}</td>
                                                 </tr>
                                             ))}
                                         </tbody>

@@ -28,10 +28,6 @@ import {
 } from "../../../Context/MerchantContext";
 
 import {
-    useI18n,
-} from "../../../i18n/I18nProvider";
-
-import {
     getStorefrontEditor,
 } from "../../../services/storefrontApi";
 
@@ -74,10 +70,7 @@ function SidebarLink({
     isCollapsed: boolean;
 }) {
     const Icon = item.icon;
-    const {
-        t,
-    } = useI18n();
-    const label = t(item.label);
+    const label = item.label;
 
     return (
         <NavLink
@@ -142,9 +135,6 @@ export default function Sidebar({
     isCollapsed,
     onToggleCollapsed,
 }: SidebarProps) {
-    const {
-        t,
-    } = useI18n();
     const {
         currentUser,
         loading,
@@ -328,7 +318,7 @@ export default function Sidebar({
 
                 <button
                     type="button"
-                    aria-label={t("Close navigation")}
+                    aria-label="Close navigation"
                     onPointerDown={(event) => {
                         event.preventDefault();
                         onClose();
@@ -353,7 +343,7 @@ export default function Sidebar({
                             : "px-3",
                     ].join(" ")}
                 >
-                    {t("Workspace")}
+                    Workspace
                 </p>
 
                 {navigationItems.map(
@@ -378,7 +368,7 @@ export default function Sidebar({
                             : "px-3",
                     ].join(" ")}
                 >
-                    {t("Management")}
+                    Management
                 </p>
 
                 {managementItems.map(
@@ -405,7 +395,7 @@ export default function Sidebar({
                                     : "px-3",
                             ].join(" ")}
                         >
-                            {t("Platform")}
+                            Platform
                         </p>
 
                         {platformAdminItems.map(
@@ -433,7 +423,7 @@ export default function Sidebar({
                     <div className="mb-3 min-w-0 rounded-xl bg-white/5 px-3 py-3">
                         <p className="truncate text-sm font-medium text-white">
                             {loading
-                                ? t("Loading...")
+                                ? "Loading..."
                                 : displayName}
                         </p>
 
@@ -448,7 +438,7 @@ export default function Sidebar({
                         type="button"
                         title={
                             isCollapsed
-                                ? t("Log out")
+                                ? "Log out"
                                 : undefined
                         }
                         className={[
@@ -472,7 +462,7 @@ export default function Sidebar({
                                     : ""
                             }
                         >
-                            {t("Log out")}
+                            Log out
                         </span>
                     </button>
                 </SignOutButton>
@@ -484,13 +474,13 @@ export default function Sidebar({
                     }
                     aria-label={
                         isCollapsed
-                            ? t("Expand sidebar")
-                            : t("Collapse sidebar")
+                            ? "Expand sidebar"
+                            : "Collapse sidebar"
                     }
                     title={
                         isCollapsed
-                            ? t("Expand sidebar")
-                            : t("Collapse sidebar")
+                            ? "Expand sidebar"
+                            : "Collapse sidebar"
                     }
                     className={[
                         "mt-2 hidden w-full items-center rounded-xl py-3",
@@ -513,7 +503,7 @@ export default function Sidebar({
 
                     {!isCollapsed && (
                         <span>
-                            {t("Collapse sidebar")}
+                            Collapse sidebar
                         </span>
                     )}
                 </button>

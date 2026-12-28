@@ -202,12 +202,6 @@
         0 8px 20px rgba(0, 0, 0, 0.14);
 }
 
-[dir="rtl"] .store-editor-nav-group > button.is-active {
-    box-shadow:
-        inset -3px 0 0 #d98a16,
-        0 8px 20px rgba(0, 0, 0, 0.14);
-}
-
 .store-editor-outline > div {
     margin-top: 6px;
     border-radius: 12px;
@@ -672,7 +666,6 @@
     background: color-mix(in srgb, var(--sf-bg) 48%, transparent);
 }
 
-.sf-language-switcher,
 .sf-cart-button {
     min-height: 42px;
     border-color: var(--sf-hairline);
@@ -1158,10 +1151,6 @@
     color: var(--sf-primary);
 }
 
-[dir="rtl"] .sf-footer__column button:hover {
-    transform: translateX(-3px);
-}
-
 .sf-footer__bottom {
     margin-top: 58px;
     padding-block: 24px;
@@ -1583,11 +1572,6 @@
         transform-origin: bottom right;
     }
 
-    [dir="rtl"] .sf-hero__badge,
-    [dir="rtl"] .sf-hero__floating-card {
-        transform-origin: bottom left;
-    }
-
     .sf-category-card,
     .sf-category-card--wide {
         min-height: 340px;
@@ -1646,7 +1630,6 @@
         max-width: 34vw;
     }
 
-    .sf-language-switcher span,
     .sf-cart-button > span {
         display: none;
     }
@@ -1770,19 +1753,13 @@
 
     .sf-header__menu,
     .sf-icon-button,
-    .sf-language-switcher,
     .sf-cart-button {
         min-width: 44px;
         min-height: 44px;
     }
 
-    .sf-language-switcher,
     .sf-cart-button {
         border-radius: 12px;
-    }
-
-    .sf-language-switcher span {
-        display: none;
     }
 
     .sf-logo__mark {
@@ -2624,8 +2601,6 @@
     }
 
     .sf-header__actions
-        > .sf-language-switcher,
-    .sf-header__actions
         > .sf-icon-button,
     .sf-header__actions
         > .sf-cart-button {
@@ -2691,16 +2666,8 @@
     }
 }
 
-/*
- * On very narrow phones, retain search and cart because they are direct
- * shopping actions. Move language switching into the mobile navigation
- * rather than letting it push the cart beyond the viewport.
- */
+/* Keep search and cart available on narrow phones. */
 @media (max-width: 350px) {
-    .sf-header__actions
-        > .sf-language-switcher {
-        display: none;
-    }
 
     .sf-header__actions
         > .sf-icon-button {

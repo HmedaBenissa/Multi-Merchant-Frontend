@@ -8,10 +8,6 @@ import {
     useEffect,
 } from "react";
 
-import {
-    useI18n,
-} from "../../i18n/I18nProvider";
-
 interface CreateDarbShipmentModalProps {
     open: boolean;
     orderNumber: string;
@@ -35,7 +31,6 @@ export default function CreateDarbShipmentModal({
     onCancel,
     onConfirm,
 }: CreateDarbShipmentModalProps) {
-    const { t } = useI18n();
     const unconfirmedBankTransfer =
         paymentMethod === "BankTransfer" &&
         paymentStatus !== "Paid";
@@ -113,21 +108,21 @@ export default function CreateDarbShipmentModal({
                                     className="text-lg font-bold text-white sm:text-xl"
                                 >
                                     {retry
-                                        ? t("Retry Darb Assabil shipment?")
-                                        : t("Create Darb Assabil shipment?")}
+                                        ? "Retry Darb Assabil shipment?"
+                                        : "Create Darb Assabil shipment?"}
                                 </h2>
                                 <p
                                     id="create-darb-shipment-description"
                                     className="mt-2 text-sm leading-6 text-slate-400"
                                 >
-                                    {t("Send this order to Darb Assabil using the saved delivery details.")}
+                                    Send this order to Darb Assabil using the saved delivery details.
                                 </p>
                             </div>
                         </div>
 
                         <button
                             type="button"
-                            aria-label={t("Close")}
+                            aria-label="Close"
                             disabled={submitting}
                             onClick={onCancel}
                             className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-700/70 text-slate-400 transition hover:border-slate-600 hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
@@ -140,7 +135,7 @@ export default function CreateDarbShipmentModal({
                 <div className="space-y-4 px-5 py-5 sm:px-6">
                     <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-950/55 px-4 py-3">
                         <span className="text-sm text-slate-400">
-                            {t("Order")}
+                            Order
                         </span>
                         <strong
                             dir="ltr"
@@ -158,15 +153,14 @@ export default function CreateDarbShipmentModal({
                             />
                             <div>
                                 <strong className="font-semibold text-amber-200">
-                                    {t("Bank-transfer shipment")}
+                                    Bank-transfer shipment
                                 </strong>
                                 <p className="mt-1 text-amber-100/85">
-                                    {t("This shipment will be created before payment is confirmed. Darb Assabil will receive a note that payment is by bank transfer and that the product amount must not be collected from the customer. Verify the transfer before preparing or releasing the order.")}
+                                    This shipment will be created before payment is confirmed. Darb Assabil will receive a note that payment is by bank transfer and that the product amount must not be collected from the customer. Verify the transfer before preparing or releasing the order.
                                 </p>
                             </div>
                         </div>
                     )}
-
 
                     {unconfirmedEzonePay && (
                         <div className="flex items-start gap-3 rounded-2xl border border-rose-400/25 bg-rose-400/10 px-4 py-4 text-sm leading-6 text-rose-100">
@@ -176,10 +170,10 @@ export default function CreateDarbShipmentModal({
                             />
                             <div>
                                 <strong className="font-semibold text-rose-200">
-                                    {t("Ezone Pay payment pending")}
+                                    Ezone Pay payment pending
                                 </strong>
                                 <p className="mt-1 text-rose-100/85">
-                                    {t("The shipment can only be created after Ezone Pay confirms the product payment. Delivery will still be collected in cash from the receiver.")}
+                                    The shipment can only be created after Ezone Pay confirms the product payment. Delivery will still be collected in cash from the receiver.
                                 </p>
                             </div>
                         </div>
@@ -202,7 +196,7 @@ export default function CreateDarbShipmentModal({
                         onClick={onCancel}
                         className="min-h-11 rounded-xl border border-slate-700 px-5 text-sm font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        {t("Cancel")}
+                        Cancel
                     </button>
 
                     <button
@@ -221,10 +215,10 @@ export default function CreateDarbShipmentModal({
                         )}
 
                         {submitting
-                            ? t("Creating shipment...")
+                            ? "Creating shipment..."
                             : retry
-                                ? t("Retry shipment")
-                                : t("Create shipment")}
+                                ? "Retry shipment"
+                                : "Create shipment"}
                     </button>
                 </footer>
             </section>

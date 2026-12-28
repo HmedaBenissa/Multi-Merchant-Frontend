@@ -25,6 +25,34 @@ const orders = await load("services/orderApi.ts");
 const billing = await load("services/subscriptionApi.ts");
 const token = async () => "test-user";
 
+test("stock and currency labels use English without browser language preferences", async () => {
+    const { formatStorefrontMoney } = await load("storefront/storefrontMoney.ts");
+    const item = { status: "Active", inStock: true, stockQuantity: 1, productType: "Digital" };
+    assert.equal(stock.productAvailabilityLabel(item), "Only 1 code left");
+    assert.equal(stock.productAvailabilityLabel({ ...item, stockQuantity: 0 }), "Out of stock");
+    assert.equal(formatStorefrontMoney(1234.5, "LYD").replace(/\s/g, " "), "LYD 1,234.50");
+});
+
+test("printed receipts use English labels and escape customer input", async t => {
+    const { printOrderReceipt } = await load("utils/orderReceipt.ts");
+    let html = "";
+    globalThis.window = { open: () => ({
+        document: { open() {}, write(value) { html = value; }, close() {} },
+        focus() {},
+    }) };
+    t.after(() => { delete globalThis.window; });
+    assert.equal(printOrderReceipt({
+        storeName: "Example", orderId: 7, createdAt: "2026-03-20T12:00:00Z",
+        customerName: "<Buyer>", customerEmail: "buyer@example.test",
+        items: [], subtotal: 12, shippingAmount: 2, totalAmount: 14, currency: "USD",
+        paymentMethod: "Cash", paymentStatus: "Pending", orderStatus: "Confirmed",
+    }), true);
+    assert.match(html, /<html lang="en" dir="ltr">/);
+    assert.match(html, /Cash on delivery/);
+    assert.match(html, /&lt;Buyer&gt;/);
+    assert.doesNotMatch(html, /<Buyer>/);
+});
+
 function storage(t) {
     const data = new Map();
     globalThis.window = { localStorage: {

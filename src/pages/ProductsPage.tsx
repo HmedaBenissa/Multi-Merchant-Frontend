@@ -33,8 +33,6 @@ import {
     useMerchant,
 } from "../Context/MerchantContext";
 
-import { useI18n } from "../i18n/I18nProvider";
-
 import {
     createProduct,
     deleteProduct,
@@ -184,7 +182,6 @@ function ProductMarginCell({
 }
 
 export default function ProductsPage() {
-    const { t } = useI18n();
     const { getToken } = useAuth();
 
     const {
@@ -580,8 +577,8 @@ export default function ProductsPage() {
         } catch (exception) {
             setActionError(
                 exception instanceof Error
-                    ? String(t(exception.message))
-                    : String(t("Could not save the product.")),
+                    ? String(exception.message)
+                    : String("Could not save the product."),
             );
         } finally {
             setSaving(false);
@@ -855,7 +852,7 @@ export default function ProductsPage() {
                                                                                 ? "border-violet-500/20 bg-violet-500/10 text-violet-300"
                                                                                 : "border-sky-500/20 bg-sky-500/10 text-sky-300",
                                                                         ].join(" ")}>
-                                                                            {t(product.productType)}
+                                                                            {product.productType}
                                                                         </span>
                                                                         <p className="max-w-56 truncate text-xs text-slate-500">
                                                                             {product.description}
@@ -898,7 +895,7 @@ export default function ProductsPage() {
                                                                 }
                                                             >
                                                                 {product.productType === "Digital"
-                                                                    ? t(`${product.stockQuantity} codes`)
+                                                                    ? `${product.stockQuantity} codes`
                                                                     : product.stockQuantity}
                                                             </span>
                                                         </td>

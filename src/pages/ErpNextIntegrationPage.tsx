@@ -38,9 +38,6 @@ import {
     useMerchant,
 } from "../Context/MerchantContext";
 import {
-    useI18n,
-} from "../i18n/I18nProvider";
-import {
     ApiError,
 } from "../services/apiClient";
 import {
@@ -139,7 +136,6 @@ function productKey(
 export default function ErpNextIntegrationPage() {
     const { getToken } = useAuth();
     const { activeMerchant } = useMerchant();
-    const { locale, t } = useI18n();
     const { refreshStatuses } = useIntegrationStatuses();
     const [searchParams, setSearchParams] =
         useSearchParams();
@@ -205,35 +201,33 @@ export default function ErpNextIntegrationPage() {
     const formatDate = useCallback(
         (value: string | null): string => {
             if (!value) {
-                return t("Not yet");
+                return "Not yet";
             }
 
             return new Intl.DateTimeFormat(
-                locale === "ar"
-                    ? "ar-LY-u-nu-latn"
-                    : "en-US",
+                "en-US",
                 {
                     dateStyle: "medium",
                     timeStyle: "short",
                 },
             ).format(new Date(value));
         },
-        [locale, t],
+        [],
     );
 
     const formatRate = useCallback(
         (value: number | null): string => {
             if (value == null) {
-                return t("Not provided");
+                return "Not provided";
             }
 
             const amount = value.toFixed(2);
             return activeMerchant?.currencyCode ===
                 "LYD"
-                ? `${amount} ${locale === "ar" ? "د.ل" : "LYD"}`
+                ? `${amount} LYD`
                 : `${amount} ${activeMerchant?.currencyCode ?? ""}`.trim();
         },
-        [activeMerchant?.currencyCode, locale, t],
+        [activeMerchant?.currencyCode],
     );
 
     const loadConnection = useCallback(
@@ -329,7 +323,7 @@ export default function ErpNextIntegrationPage() {
     const connectionStatus = useMemo(() => {
         if (!connection) {
             return {
-                label: t("Not connected"),
+                label: "Not connected",
                 classes:
                     "border-slate-700 bg-slate-800/70 text-slate-300",
             };
@@ -340,7 +334,7 @@ export default function ErpNextIntegrationPage() {
             "ReauthenticationRequired"
         ) {
             return {
-                label: t("Reconnect required"),
+                label: "Reconnect required",
                 classes:
                     "border-amber-500/20 bg-amber-500/10 text-amber-300",
             };
@@ -348,18 +342,18 @@ export default function ErpNextIntegrationPage() {
 
         if (connection.status === "Error") {
             return {
-                label: t("Connection issue"),
+                label: "Connection issue",
                 classes:
                     "border-rose-500/20 bg-rose-500/10 text-rose-300",
             };
         }
 
         return {
-            label: t("Connected"),
+            label: "Connected",
             classes:
                 "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
         };
-    }, [connection, t]);
+    }, [connection]);
 
     async function handleConnect(
         event: FormEvent<HTMLFormElement>,
@@ -467,8 +461,8 @@ export default function ErpNextIntegrationPage() {
             );
             setNotice(
                 preview.products.length === 0
-                    ? t("No sellable ERPNext products were found.")
-                    : t("ERPNext products are ready for review."),
+                    ? "No sellable ERPNext products were found."
+                    : "ERPNext products are ready for review.",
             );
         } catch (exception) {
             setError(
@@ -505,7 +499,7 @@ export default function ErpNextIntegrationPage() {
                 ? result.conflictCount
                 : 0;
             setNotice(
-                t(`${createdCount} created, ${updatedCount} updated, ${conflictCount} conflicts.`),
+                `${createdCount} created, ${updatedCount} updated, ${conflictCount} conflicts.`,
             );
         } catch (exception) {
             setError(
@@ -539,9 +533,7 @@ export default function ErpNextIntegrationPage() {
             setSelectedItemCodes(new Set());
             setNextOffset(null);
             setNotice(
-                locale === "ar"
-                    ? "تم حفظ الشركة والمخزن. ستتم إعادة محاولة الطلبات المتوقفة تلقائيًا."
-                    : "Inventory and payment settings saved. Failed configuration jobs will retry automatically.",
+                "Inventory and payment settings saved. Failed configuration jobs will retry automatically.",
             );
         } catch (exception) {
             setError(
@@ -894,7 +886,7 @@ export default function ErpNextIntegrationPage() {
                                             <div className="flex items-center gap-2 text-slate-500">
                                                 <Icon size={16} />
                                                 <span className="text-xs font-medium">
-                                                    {t(item.label)}
+                                                    {item.label}
                                                 </span>
                                             </div>
                                             <p
@@ -912,15 +904,15 @@ export default function ErpNextIntegrationPage() {
                                 <div className="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
                                     <div className="max-w-xl">
                                         <h2 className="font-semibold text-white">
-                                            {t("ERPNext operation settings")}
+                                            ERPNext operation settings
                                         </h2>
                                         <p className="mt-1 text-sm leading-6 text-slate-500">
-                                            {t("Choose where inventory is fulfilled and where paid orders are received in ERPNext.")}
+                                            Choose where inventory is fulfilled and where paid orders are received in ERPNext.
                                         </p>
                                     </div>
                                     <div className="grid flex-1 gap-3 sm:grid-cols-2 xl:max-w-6xl xl:grid-cols-[1fr_1fr_1fr_1.25fr_auto]">
                                         <label className="space-y-1.5">
-                                            <span className="text-xs font-medium text-slate-400">{t("Company")}</span>
+                                            <span className="text-xs font-medium text-slate-400">Company</span>
                                             <select
                                                 value={selectedCompany}
                                                 disabled={configurationLoading}
@@ -931,52 +923,52 @@ export default function ErpNextIntegrationPage() {
                                                 }}
                                                 className="min-h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-violet-500"
                                             >
-                                                <option value="">{t("Select company")}</option>
+                                                <option value="">Select company</option>
                                                 {companies.map((company) => (
                                                     <option key={company} value={company}>{company}</option>
                                                 ))}
                                             </select>
                                         </label>
                                         <label className="space-y-1.5">
-                                            <span className="text-xs font-medium text-slate-400">{t("Warehouse")}</span>
+                                            <span className="text-xs font-medium text-slate-400">Warehouse</span>
                                             <select
                                                 value={selectedWarehouse}
                                                 disabled={configurationLoading || !selectedCompany}
                                                 onChange={(event) => setSelectedWarehouse(event.target.value)}
                                                 className="min-h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-violet-500"
                                             >
-                                                <option value="">{t("Select warehouse")}</option>
+                                                <option value="">Select warehouse</option>
                                                 {companyWarehouses.map((warehouse) => (
                                                     <option key={warehouse.name} value={warehouse.name}>{warehouse.name}</option>
                                                 ))}
                                             </select>
                                         </label>
                                         <label className="space-y-1.5">
-                                            <span className="text-xs font-medium text-slate-400">{t("Payment mode")}</span>
+                                            <span className="text-xs font-medium text-slate-400">Payment mode</span>
                                             <select
                                                 value={selectedPaymentMode}
                                                 disabled={configurationLoading}
                                                 onChange={(event) => setSelectedPaymentMode(event.target.value)}
                                                 className="min-h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-violet-500"
                                             >
-                                                <option value="">{t("Select payment mode")}</option>
+                                                <option value="">Select payment mode</option>
                                                 {modesOfPayment.map((mode) => (
                                                     <option key={mode} value={mode}>{mode}</option>
                                                 ))}
                                             </select>
                                         </label>
                                         <label className="space-y-1.5">
-                                            <span className="text-xs font-medium text-slate-400">{t("Receiving account")}</span>
+                                            <span className="text-xs font-medium text-slate-400">Receiving account</span>
                                             <select
                                                 value={selectedReceivingAccount}
                                                 disabled={configurationLoading || !selectedCompany}
                                                 onChange={(event) => setSelectedReceivingAccount(event.target.value)}
                                                 className="min-h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-violet-500"
                                             >
-                                                <option value="">{t("Select receiving account")}</option>
+                                                <option value="">Select receiving account</option>
                                                 {companyReceivingAccounts.map((account) => (
                                                     <option key={account.name} value={account.name}>
-                                                        {account.name} · {account.accountCurrency} · {t(account.accountType)}
+                                                        {account.name} · {account.accountCurrency} · {account.accountType}
                                                     </option>
                                                 ))}
                                             </select>
@@ -998,14 +990,14 @@ export default function ErpNextIntegrationPage() {
                                             className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             {configurationSaving && <LoaderCircle size={16} className="animate-spin" />}
-                                            {t("Save settings")}
+                                            Save settings
                                         </button>
                                     </div>
                                 </div>
                                 {(!connection.selectedWarehouse || !connection.selectedPaymentMode || !connection.selectedReceivingAccount) && (
                                     <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
                                         <CircleAlert size={17} className="mt-0.5 shrink-0" />
-                                        {t("Complete inventory and payment settings before synchronizing orders and payments.")}
+                                        Complete inventory and payment settings before synchronizing orders and payments.
                                     </div>
                                 )}
                             </section>
@@ -1020,10 +1012,10 @@ export default function ErpNextIntegrationPage() {
                                         </div>
                                         <div>
                                             <h2 className="font-semibold text-white">
-                                                {t("ERPNext products")}
+                                                ERPNext products
                                             </h2>
                                             <p className="mt-1 text-xs text-slate-500">
-                                                {t("Review sellable items before the first import.")}
+                                                Review sellable items before the first import.
                                             </p>
                                         </div>
                                     </div>
@@ -1031,7 +1023,7 @@ export default function ErpNextIntegrationPage() {
                                     <div className="flex flex-wrap items-center gap-3">
                                         {previewFetchedAt && (
                                             <span className="text-xs text-slate-500">
-                                                {t(`Checked ${formatDate(previewFetchedAt)}`)}
+                                                {`Checked ${formatDate(previewFetchedAt)}`}
                                             </span>
                                         )}
                                         {products.length > 0 && (
@@ -1046,7 +1038,7 @@ export default function ErpNextIntegrationPage() {
                                                 ) : (
                                                     <Boxes size={15} />
                                                 )}
-                                                {t("Import selected")} ({selectedItemCodes.size})
+                                                Import selected ({selectedItemCodes.size})
                                             </button>
                                         )}
                                     </div>
@@ -1061,10 +1053,10 @@ export default function ErpNextIntegrationPage() {
                                                 />
                                             </div>
                                             <h3 className="mt-4 font-semibold text-white">
-                                                {t("Check what is available to sync")}
+                                                Check what is available to sync
                                             </h3>
                                             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-                                                {t("We will retrieve up to 50 sellable items at a time. No platform products will be changed.")}
+                                                We will retrieve up to 50 sellable items at a time. No platform products will be changed.
                                             </p>
                                             <button
                                                 type="button"
@@ -1086,7 +1078,7 @@ export default function ErpNextIntegrationPage() {
                                                         size={17}
                                                     />
                                                 )}
-                                                {t("Load product preview")}
+                                                Load product preview
                                             </button>
                                         </div>
                                     </div>
@@ -1094,7 +1086,7 @@ export default function ErpNextIntegrationPage() {
                                     <>
                                         <div className="overflow-x-auto">
                                             <table
-                                                dir={locale === "ar" ? "rtl" : "ltr"}
+
                                                 className="w-full min-w-[1160px] table-fixed border-collapse text-start"
                                             >
                                                 <colgroup>
@@ -1112,7 +1104,7 @@ export default function ErpNextIntegrationPage() {
                                                         <th className="px-3 py-4 text-center">
                                                             <input
                                                                 type="checkbox"
-                                                                aria-label={t("Select all ERPNext products")}
+                                                                aria-label="Select all ERPNext products"
                                                                 checked={products.length > 0 && selectedItemCodes.size === products.length}
                                                                 onChange={(event) =>
                                                                     setSelectedItemCodes(
@@ -1125,25 +1117,25 @@ export default function ErpNextIntegrationPage() {
                                                             />
                                                         </th>
                                                         <th className="px-4 py-4 text-start">
-                                                            {t("Product")}
+                                                            Product
                                                         </th>
                                                         <th className="px-4 py-4 text-center">
-                                                            {t("Item code")}
+                                                            Item code
                                                         </th>
                                                         <th className="px-4 py-4 text-center">
-                                                            {t("Group")}
+                                                            Group
                                                         </th>
                                                         <th className="px-4 py-4 text-center">
-                                                            {t("UOM")}
+                                                            UOM
                                                         </th>
                                                         <th className="px-4 py-4 text-center">
-                                                            {t("Available")}
+                                                            Available
                                                         </th>
                                                         <th className="px-4 py-4 text-center">
-                                                            {t("Selling rate")}
+                                                            Selling rate
                                                         </th>
                                                         <th className="px-4 py-4 text-center">
-                                                            {t("Unit cost")}
+                                                            Unit cost
                                                         </th>
                                                     </tr>
                                                 </thead>
@@ -1202,9 +1194,7 @@ export default function ErpNextIntegrationPage() {
                                                                                         ? formatDate(
                                                                                               product.modifiedAt,
                                                                                           )
-                                                                                        : t(
-                                                                                              "Unknown update time",
-                                                                                          )}
+                                                                                        : "Unknown update time"}
                                                                                 </p>
                                                                             </div>
                                                                         </div>
@@ -1216,9 +1206,7 @@ export default function ErpNextIntegrationPage() {
                                                                     </td>
                                                                     <td className="truncate px-4 py-4 text-center text-sm text-slate-400">
                                                                         {product.itemGroup ??
-                                                                            t(
-                                                                                "Not provided",
-                                                                            )}
+                                                                            "Not provided"}
                                                                     </td>
                                                                     <td
                                                                         dir="ltr"
@@ -1248,7 +1236,7 @@ export default function ErpNextIntegrationPage() {
 
                                         <footer className="flex flex-col justify-between gap-3 border-t border-slate-800 px-6 py-4 sm:flex-row sm:items-center">
                                             <p className="text-xs text-slate-500">
-                                                {t(`${products.length} products loaded for review`)}
+                                                {`${products.length} products loaded for review`}
                                             </p>
                                             {nextOffset != null && (
                                                 <button
@@ -1267,7 +1255,7 @@ export default function ErpNextIntegrationPage() {
                                                             className="animate-spin"
                                                         />
                                                     )}
-                                                    {t("Load more products")}
+                                                    Load more products
                                                 </button>
                                             )}
                                         </footer>

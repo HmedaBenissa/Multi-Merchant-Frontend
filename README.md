@@ -2,11 +2,11 @@
 
 A React storefront and merchant dashboard for independent online shops. Each shop has its own catalog, theme and cart. Merchants manage inventory, orders, customers, billing and integrations from the same application.
 
-[Backend repository](https://github.com/Multi-Merchant-Platform/Multi-Murchant-Backend) · [CI and releases](../../actions/workflows/frontend.yml)
+[Backend repository](https://github.com/Multi-Merchant-Platform/Multi-Murchant-Backend) · [CI workflow](.github/workflows/frontend.yml)
 
 ## Run locally
 
-Use Node.js 24 and npm. Start the Spring API and allow the origin `http://localhost:5173` in its CORS configuration.
+Use Node.js 24 and npm. Start the Spring API and allow the Vite development server’s origin in its CORS configuration.
 
 ```sh
 npm ci
@@ -18,7 +18,7 @@ On Windows use `Copy-Item .env.example .env.local`. Set the following values in 
 
 | Variable | Value |
 | --- | --- |
-| `VITE_API_BASE_URL` | API origin, typically `http://localhost:8080`. The client supplies the route path. |
+| `VITE_API_BASE_URL` | Origin of the original Spring API. The client supplies the route path. |
 | `VITE_CLERK_PUBLISHABLE_KEY` | Public key from the Clerk application trusted by the API |
 | `VITE_SUPPORT_EMAIL` | Optional support address displayed to customers |
 
@@ -42,7 +42,7 @@ flowchart TD
     Worker --> Mail["Customer email"]
 ```
 
-The dashboard sends a UUID in `Idempotency-Key` for each financial action. The API client reuses it across double clicks, network errors and server failures. A successful response clears the attempt. The client stores a request digest and key in session storage, with an in-memory fallback when storage is blocked. Use HTTPS or localhost for the Web Crypto API. Deploy this client before the backend begins requiring payment keys.
+The dashboard sends a UUID in `Idempotency-Key` for each financial action. The API client reuses it across double clicks, network errors and server failures. A successful response clears the attempt. The client stores a request digest and key in session storage, with an in-memory fallback when storage is blocked. The Web Crypto API requires a secure context. Deploy this client before the backend begins requiring payment keys.
 
 ## Code map
 
@@ -52,7 +52,6 @@ The dashboard sends a UUID in `Idempotency-Key` for each financial action. The A
 | `src/pages`, `src/Components` | Dashboard screens and reusable React components |
 | `src/services` | HTTP client, typed requests and integration endpoints |
 | `src/storefront` | Theme rendering, inventory, merchant-scoped carts and checkout |
-| `src/i18n` | Arabic translations |
 
 ## Verify a change
 

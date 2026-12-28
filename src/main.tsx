@@ -31,27 +31,6 @@ import {
 } from "@clerk/react";
 
 import {
-    arSA,
-} from "@clerk/localizations";
-
-const arabicClerkLocalization = {
-    ...arSA,
-    formFieldInputPlaceholder__emailAddress:
-        "أدخل عنوان بريدك الإلكتروني",
-    formFieldInputPlaceholder__emailAddress_username:
-        "أدخل عنوان بريدك الإلكتروني",
-    formFieldInputPlaceholder__password:
-        "أدخل كلمة المرور",
-    formFieldInputPlaceholder__signUpPassword:
-        "أنشئ كلمة مرور",
-};
-
-import {
-    I18nProvider,
-    useI18n,
-} from "./i18n/I18nProvider";
-
-import {
     CurrentUserProvider,
     useCurrentUser,
 } from "./Context/CurrentUserContext";
@@ -395,7 +374,6 @@ function RootRoute() {
 
 function RootLayout() {
     const navigate = useNavigate();
-    const { locale } = useI18n();
     const hostname = window.location.hostname.toLowerCase();
 
     if (isCustomStorefrontHostname(hostname)) {
@@ -412,11 +390,7 @@ function RootLayout() {
     return (
         <ClerkProvider
             publishableKey={publishableKey}
-            localization={
-                locale === "ar"
-                    ? arabicClerkLocalization
-                    : undefined
-            }
+
             routerPush={(path) =>
                 navigate(path)
             }
@@ -613,14 +587,12 @@ createRoot(
 ).render(
     <StrictMode>
         <AppErrorBoundary>
-            <I18nProvider>
-                <BrowserRouter>
-                    <Suspense fallback={<LoadingPage />}>
-                        <RootLayout />
-                    </Suspense>
-                    <GlobalFeedback />
-                </BrowserRouter>
-            </I18nProvider>
+            <BrowserRouter>
+                <Suspense fallback={<LoadingPage />}>
+                    <RootLayout />
+                </Suspense>
+                <GlobalFeedback />
+            </BrowserRouter>
         </AppErrorBoundary>
     </StrictMode>,
 );
