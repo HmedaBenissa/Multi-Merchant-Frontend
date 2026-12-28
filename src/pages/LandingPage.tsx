@@ -13,8 +13,6 @@ import {
 import { Link } from "react-router";
 
 import smartMasarLogo from "../assets/brand/smartmasar-logo-navy.png";
-import LanguageSwitcher from "../Components/LanguageSwitcher";
-import { useI18n } from "../i18n/I18nProvider";
 
 type Feature = {
     title: string;
@@ -25,62 +23,8 @@ type Feature = {
 const featureIcons = [BarChart3, Package, Truck];
 
 export default function LandingPage() {
-    const { locale } = useI18n();
-    const isArabic = locale === "ar";
 
-    const copy = isArabic ? {
-        brandLine: "المسار الذكي لتجارتك",
-        nav: ["المزايا", "كيف تعمل", "التكاملات"],
-        signIn: "تسجيل الدخول",
-        startFree: "ابدأ مجاناً",
-        heroLead: "ابنِ متجرك.",
-        heroAccent: "وشغّل تجارتك بوضوح.",
-        heroDescription: "من واجهة المتجر إلى المنتجات والطلبات والشحن والمدفوعات، يمنحك SmartMasar مساحة عمل واحدة لإدارة عملياتك اليومية بثقة.",
-        explore: "استكشف المنصة",
-        trust: [
-            ["شهران مجاناً", "ابدأ من دون بطاقة"],
-            ["إعداد منظم", "خطوات واضحة للانطلاق"],
-            ["دعم محلي", "لعملك وعملائك"],
-        ],
-        connectionLabel: "مصمم لعمليات التجارة المتصلة",
-        connectionCopy: "إدارة المتجر، الدفع، الشحن، والمالية في سير عمل واحد",
-        featuresEyebrow: "أدوات عملية، مترابطة",
-        featuresTitle: "كل ما تحتاجه لتبيع وتُشغّل وتنمو.",
-        features: [
-            ["رؤية فورية للأداء", "تابع الإيرادات والطلبات والمخزون والإشعارات التي تحتاج انتباهك من لوحة واحدة."],
-            ["إدارة الطلبات بوضوح", "انتقل بالطلب من الشراء إلى التأكيد والتسليم مع حالات واضحة لكل خطوة."],
-            ["شحن ودفع متصلان", "اربط الخدمات التي تحتاجها، وابقَ على اطلاع بسير كل عملية من المنصة."],
-        ],
-        valueEyebrow: "التجارة تعمل كمنظومة واحدة",
-        valueTitle: "ركّز على البيع. ودع العمليات تكون منظمة.",
-        valueDescription: "SmartMasar يربط الأدوات اليومية التي يعتمد عليها متجرك حتى لا تضطر إلى التنقل بين ملفات ومحادثات وأنظمة متفرقة.",
-        valuePoints: [
-            "واجهة متجر جاهزة تعكس علامتك التجارية",
-            "كتالوج ومخزون وطلبات في مكان واحد",
-            "تكاملات محلية تساعدك على التنفيذ بثبات",
-        ],
-        valueCta: "ابدأ بناء متجرك",
-        mockupKicker: "ملخص اليوم",
-        mockupRevenue: "إيرادات اليوم",
-        mockupOrders: "طلبات جديدة",
-        mockupStock: "تنبيهات المخزون",
-        mockupStatus: "كل العمليات متصلة",
-        testimonialEyebrow: "نماذج توضيحية لتجربة التاجر",
-        testimonialTitle: "مصمم ليجعل يوم التاجر أوضح.",
-        testimonials: [
-            ["سارة علي", "متجر أزياء", "أصبح عندي مكان واحد أراجع منه المنتجات والطلبات بدل أن تتوزع بين أكثر من أداة."],
-            ["محمود مفتاح", "متجر إلكترونيات", "تسلسل حالة الطلب واضح لفريقي، وهذا جعل متابعة العملاء أسرع بكثير."],
-            ["ريم الزوي", "منتجات رقمية", "تجهيز المتجر وإدارة المنتجات بسيطان، وأصبحت أرى ما يحتاجه المتجر فوراً."],
-        ],
-        contact: [
-            ["تواصل مع الدعم", "support@smartmasar.net"],
-            ["زر موقعنا", "smartmasar.net"],
-            ["ابدأ بلا التزام", "شهران مجاناً"],
-        ],
-        ctaTitle: "شغّل متجرك من مكان واحد.",
-        ctaDescription: "أنشئ حسابك، جهّز متجرك، وابدأ تجربة SmartMasar المجانية لمدة شهرين.",
-        footer: "© SmartMasar. جميع الحقوق محفوظة.",
-    } : {
+    const copy = {
         brandLine: "The smarter path for commerce",
         nav: ["Features", "How it works", "Integrations"],
         signIn: "Sign in",
@@ -156,7 +100,7 @@ export default function LandingPage() {
                         {copy.nav.map((label, index) => <a key={label} href={["#features", "#value", "#integrations"][index]} className="transition hover:text-[#D98A16]">{label}</a>)}
                     </nav>
                     <div className="flex items-center gap-2 sm:gap-3">
-                        <LanguageSwitcher className="!h-10 !rounded-lg !border-[#0B1F33]/20 !bg-white !px-3 !text-[#0B1F33] !shadow-none hover:!border-[#D98A16] hover:!bg-[#FFF8EA] hover:!text-[#0B1F33]" />
+
                         <Link to="/sign-in" className="hidden px-2 py-2 text-sm font-bold text-[#0B1F33] sm:inline-flex">{copy.signIn}</Link>
                         <Link to="/sign-up" className="inline-flex min-h-10 items-center rounded-xl bg-[#D98A16] px-3 text-sm font-black text-[#0B1F33] transition hover:-translate-y-0.5 hover:bg-[#c77b10] sm:px-4">{copy.startFree}</Link>
                     </div>
@@ -167,22 +111,22 @@ export default function LandingPage() {
                 <div aria-hidden="true" className="absolute -start-52 -top-40 h-[36rem] w-[36rem] rounded-full bg-[#D98A16]/20 blur-[120px]" />
                 <div aria-hidden="true" className="absolute -end-40 bottom-0 h-[28rem] w-[28rem] rounded-full bg-[#24506f]/60 blur-[100px]" />
                 <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[0.92fr_1.08fr] lg:py-24">
-                    <div dir={isArabic ? "rtl" : "ltr"} className="max-w-xl text-start">
+                    <div className="max-w-xl text-start">
                         <h1 className="mt-6 text-4xl font-black leading-[1.03] tracking-[-0.05em] text-white sm:text-5xl xl:text-7xl">
                             <span className="block">{copy.heroLead}</span>
                             <span className="block text-[#F6C36E]">{copy.heroAccent}</span>
                         </h1>
                         <p className="mt-6 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">{copy.heroDescription}</p>
                         <div className="mt-8 flex flex-wrap gap-3">
-                            <Link to="/sign-up" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#D98A16] px-5 text-sm font-black text-[#0B1F33] shadow-[0_16px_32px_rgba(217,138,22,0.25)] transition hover:-translate-y-0.5 hover:bg-[#F6C36E]">{copy.startFree}<ArrowRight size={17} className="rtl:rotate-180" /></Link>
-                            <a href="#features" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/25 px-5 text-sm font-bold text-white transition hover:border-[#F6C36E] hover:bg-white/5">{copy.explore}<ArrowRight size={17} className="rtl:rotate-180" /></a>
+                            <Link to="/sign-up" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#D98A16] px-5 text-sm font-black text-[#0B1F33] shadow-[0_16px_32px_rgba(217,138,22,0.25)] transition hover:-translate-y-0.5 hover:bg-[#F6C36E]">{copy.startFree}<ArrowRight size={17} /></Link>
+                            <a href="#features" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/25 px-5 text-sm font-bold text-white transition hover:border-[#F6C36E] hover:bg-white/5">{copy.explore}<ArrowRight size={17} /></a>
                         </div>
                         <div className="mt-10 grid grid-cols-3 gap-3 border-t border-white/15 pt-6">
                             {copy.trust.map(([title, description]) => <div key={title}><ShieldCheck size={16} className="text-[#F6C36E]" /><p className="mt-2 text-xs font-black text-white">{title}</p><p className="mt-1 text-[11px] leading-4 text-slate-400">{description}</p></div>)}
                         </div>
                     </div>
 
-                    <DashboardMockup isArabic={isArabic} copy={copy} />
+                    <DashboardMockup copy={copy} />
                 </div>
             </section>
 
@@ -214,14 +158,14 @@ export default function LandingPage() {
 
             <section id="value" className="scroll-mt-24 bg-white px-5 py-24 sm:px-8 lg:py-32">
                 <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
-                    <div dir={isArabic ? "rtl" : "ltr"} className="max-w-xl text-start">
+                    <div className="max-w-xl text-start">
                         <p className="text-xs font-black uppercase tracking-[0.15em] text-[#D98A16]">{copy.valueEyebrow}</p>
                         <h2 className="mt-5 text-3xl font-black leading-tight tracking-[-0.04em] sm:text-5xl">{copy.valueTitle}</h2>
                         <p className="mt-6 leading-8 text-slate-600">{copy.valueDescription}</p>
                         <ul className="mt-8 space-y-4">
                             {copy.valuePoints.map((point) => <li key={point} className="flex items-start gap-3 text-sm font-semibold leading-6 text-[#0B1F33]"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#D98A16] text-[#0B1F33]"><Check size={13} strokeWidth={3} /></span>{point}</li>)}
                         </ul>
-                        <Link to="/sign-up" className="mt-9 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0B1F33] px-5 text-sm font-black text-white transition hover:-translate-y-0.5 hover:bg-[#102B45]">{copy.valueCta}<ArrowRight size={17} className="rtl:rotate-180" /></Link>
+                        <Link to="/sign-up" className="mt-9 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0B1F33] px-5 text-sm font-black text-white transition hover:-translate-y-0.5 hover:bg-[#102B45]">{copy.valueCta}<ArrowRight size={17} /></Link>
                     </div>
                     <ValueMockup copy={copy} />
                 </div>
@@ -232,7 +176,7 @@ export default function LandingPage() {
                     <p className="text-xs font-black uppercase tracking-[0.15em] text-[#D98A16]">{copy.testimonialEyebrow}</p>
                     <h2 className="mx-auto mt-5 max-w-2xl text-3xl font-black leading-tight tracking-[-0.04em] sm:text-5xl">{copy.testimonialTitle}</h2>
                     <div className="mt-14 grid gap-5 md:grid-cols-3">
-                        {copy.testimonials.map(([name, role, quote]) => <article key={name} dir={isArabic ? "rtl" : "ltr"} className="rounded-2xl border border-[#0B1F33]/10 bg-white p-6 text-start shadow-sm">
+                        {copy.testimonials.map(([name, role, quote]) => <article key={name} className="rounded-2xl border border-[#0B1F33]/10 bg-white p-6 text-start shadow-sm">
                             <div className="flex items-center gap-3">
                                 <span className="grid h-11 w-11 place-items-center rounded-full bg-[#0B1F33] text-sm font-black text-[#F6C36E]">{name.slice(0, 1)}</span>
                                 <div><p className="text-sm font-black">{name}</p><p className="mt-0.5 text-xs text-slate-500">{role}</p></div>
@@ -245,7 +189,7 @@ export default function LandingPage() {
             </section>
 
             <section className="bg-[#071725] px-5 py-7 text-white sm:px-8">
-                <div className="mx-auto grid max-w-7xl gap-5 sm:grid-cols-3 sm:divide-x sm:divide-white/15 rtl:sm:divide-x-reverse">
+                <div className="mx-auto grid max-w-7xl gap-5 sm:grid-cols-3 sm:divide-x sm:divide-white/15">
                     {copy.contact.map(([label, value], index) => <div key={label} className="flex items-center justify-center gap-3 px-4 py-3 text-center sm:justify-start sm:text-start">
                         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#D98A16] text-[#0B1F33]">{index === 0 ? <Mail size={19} /> : index === 1 ? <Globe2 size={19} /> : <Store size={19} />}</span>
                         <div><p className="text-[11px] font-black uppercase tracking-[0.1em] text-slate-400">{label}</p><p className="mt-1 text-sm font-black text-white">{value}</p></div>
@@ -258,7 +202,7 @@ export default function LandingPage() {
                     <Store className="mx-auto" size={30} />
                     <h2 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-5xl">{copy.ctaTitle}</h2>
                     <p className="mx-auto mt-4 max-w-xl leading-7 text-[#0B1F33]/80">{copy.ctaDescription}</p>
-                    <Link to="/sign-up" className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0B1F33] px-6 text-sm font-black text-white shadow-xl transition hover:-translate-y-0.5 hover:bg-[#102B45]">{copy.startFree}<ArrowRight size={17} className="rtl:rotate-180" /></Link>
+                    <Link to="/sign-up" className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#0B1F33] px-6 text-sm font-black text-white shadow-xl transition hover:-translate-y-0.5 hover:bg-[#102B45]">{copy.startFree}<ArrowRight size={17} /></Link>
                 </div>
             </section>
 
@@ -267,10 +211,10 @@ export default function LandingPage() {
     );
 }
 
-function DashboardMockup({ isArabic, copy }: { isArabic: boolean; copy: { mockupKicker: string; mockupRevenue: string; mockupOrders: string; mockupStock: string; mockupStatus: string } }) {
+function DashboardMockup({ copy }: { copy: { mockupKicker: string; mockupRevenue: string; mockupOrders: string; mockupStock: string; mockupStatus: string } }) {
     return (
-        <div dir={isArabic ? "rtl" : "ltr"} className="relative rounded-[1.8rem] border border-white/15 bg-[#102B45]/85 p-2 shadow-[0_32px_80px_rgba(0,0,0,0.35)] sm:p-4">
-            <span className="absolute -top-4 -end-3 hidden rounded-full bg-[#D98A16] px-3 py-2 text-xs font-black text-[#0B1F33] shadow-lg sm:block">+18.4% {isArabic ? "نمو المبيعات" : "sales growth"}</span>
+        <div className="relative rounded-[1.8rem] border border-white/15 bg-[#102B45]/85 p-2 shadow-[0_32px_80px_rgba(0,0,0,0.35)] sm:p-4">
+            <span className="absolute -top-4 -end-3 hidden rounded-full bg-[#D98A16] px-3 py-2 text-xs font-black text-[#0B1F33] shadow-lg sm:block">+18.4% {"sales growth"}</span>
             <div className="rounded-[1.15rem] bg-[#F7F5F1] p-4 sm:p-6">
                 <div className="flex items-center justify-between border-b border-[#0B1F33]/15 pb-4">
                     <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#D98A16]" /><span className="h-2.5 w-2.5 rounded-full bg-[#0B1F33]/25" /><span className="h-2.5 w-2.5 rounded-full bg-[#0B1F33]/25" /></div>
@@ -279,7 +223,7 @@ function DashboardMockup({ isArabic, copy }: { isArabic: boolean; copy: { mockup
                 <div className="mt-5 grid gap-4 sm:grid-cols-[1.1fr_0.9fr]">
                     <div className="rounded-xl bg-white p-4">
                         <p className="text-xs font-bold text-slate-500">{copy.mockupRevenue}</p>
-                        <p className="mt-2 text-2xl font-black">18,960 <span className="text-sm text-slate-500">د.ل</span></p>
+                        <p className="mt-2 text-2xl font-black">18,960 <span className="text-sm text-slate-500">LYD</span></p>
                         <div className="mt-5 flex h-28 items-end gap-2 border-b border-[#0B1F33]/10 pb-1">
                             {[36, 52, 44, 70, 60, 91, 77, 100].map((height, index) => <span key={index} style={{ height }} className={index === 7 ? "flex-1 rounded-t bg-[#D98A16]" : "flex-1 rounded-t bg-[#0B1F33]/20"} />)}
                         </div>

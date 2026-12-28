@@ -11,10 +11,6 @@ import {
 } from "react";
 
 import {
-    useI18n,
-} from "../../i18n/I18nProvider";
-
-import {
     type DailyPerformancePoint,
 } from "../../services/dashboardApi";
 
@@ -62,9 +58,6 @@ export default function SalesOverviewCard({
     days,
     data,
 }: SalesOverviewCardProps) {
-    const {
-        t,
-    } = useI18n();
     const [mode, setMode] =
         useState<PerformanceMode>("revenue");
     const [activeIndex, setActiveIndex] =
@@ -85,7 +78,7 @@ export default function SalesOverviewCard({
 
     const modeConfiguration = {
         revenue: {
-            label: t("Revenue"),
+            label: "Revenue",
             icon: WalletCards,
             value: (point: DailyPerformancePoint) =>
                 Number.isFinite(
@@ -97,7 +90,7 @@ export default function SalesOverviewCard({
                 money(value, currencyCode, compact),
         },
         orders: {
-            label: t("Orders"),
+            label: "Orders",
             icon: ShoppingBag,
             value: (point: DailyPerformancePoint) =>
                 Number.isFinite(
@@ -106,10 +99,10 @@ export default function SalesOverviewCard({
                     ? Number(point.orderCount)
                     : 0,
             format: (value: number) =>
-                Math.round(value).toLocaleString(),
+                Math.round(value).toLocaleString("en-US"),
         },
         profit: {
-            label: t("Gross profit"),
+            label: "Gross profit",
             icon: TrendingUp,
             value: (point: DailyPerformancePoint) =>
                 Number.isFinite(
@@ -189,14 +182,14 @@ export default function SalesOverviewCard({
                 <div>
                     <div className="flex items-center gap-2">
                         <h2 className="font-semibold text-white">
-                            {t("Sales performance")}
+                            Sales performance
                         </h2>
                         <span className="rounded-md border border-[#D98A16]/35 bg-[#D98A16]/10 px-2 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-[#F6C36E]">
-                            {days} {t("days")}
+                            {days} days
                         </span>
                     </div>
                     <p className="mt-1 text-sm text-slate-500">
-                        {t("Compare revenue, orders and gross profit over time.")}
+                        Compare revenue, orders and gross profit over time.
                     </p>
                 </div>
 
@@ -236,7 +229,7 @@ export default function SalesOverviewCard({
             <div className="grid gap-3 px-5 pt-5 sm:grid-cols-2 sm:px-6">
                 <div className="min-w-0 rounded-xl border border-slate-800 bg-slate-950/35 px-4 py-3">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600">
-                        {t("Period total")}
+                        Period total
                     </p>
                     <p className="mt-1 truncate whitespace-nowrap text-[clamp(1.25rem,7vw,1.5rem)] font-bold tabular-nums text-white">
                         {configuration.format(total)}
@@ -244,7 +237,7 @@ export default function SalesOverviewCard({
                 </div>
                 <div className="min-w-0 rounded-xl border border-slate-800 bg-slate-950/35 px-4 py-3 sm:text-end">
                     <p className="text-xs text-slate-500">
-                        {t("Daily average")}
+                        Daily average
                     </p>
                     <p className="mt-1 inline-flex items-center gap-2 text-sm font-semibold text-slate-200">
                         <ActiveIcon size={15} strokeWidth={1.8} className="text-[#F6C36E]" />
@@ -259,7 +252,7 @@ export default function SalesOverviewCard({
                     className="h-[220px] w-full sm:h-[280px]"
                     preserveAspectRatio="none"
                     role="img"
-                    aria-label={t("Dashboard performance chart")}
+                    aria-label="Dashboard performance chart"
                     onMouseLeave={() => setActiveIndex(null)}
                 >
                     {ticks.map((tick, index) => {
@@ -394,7 +387,7 @@ export default function SalesOverviewCard({
                                 className="mx-auto text-slate-700"
                             />
                             <p className="mt-2 text-sm font-medium text-slate-500">
-                                {t("No activity in this period")}
+                                No activity in this period
                             </p>
                         </div>
                     </div>

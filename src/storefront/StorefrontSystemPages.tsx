@@ -99,15 +99,7 @@ import type {
 } from "./storefrontTypes";
 
 function normalizeWhatsAppPhone(value: string): string | null {
-    const westernDigits = value
-        .replace(/[٠-٩]/g, (digit) =>
-            String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)),
-        )
-        .replace(/[۰-۹]/g, (digit) =>
-            String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)),
-        );
-
-    let digits = westernDigits.replace(/\D/g, "");
+    let digits = value.replace(/\D/g, "");
 
     if (digits.startsWith("00")) {
         digits = digits.slice(2);
@@ -127,7 +119,6 @@ function normalizeWhatsAppPhone(value: string): string | null {
 
     return digits;
 }
-
 
 function isBankTransferPaymentMethod(value: unknown): boolean {
     if (typeof value !== "string") {
@@ -162,16 +153,6 @@ function isEzonePayPaymentMethod(value: unknown): boolean {
         .toLowerCase() === "ezonepay";
 }
 
-function arabicMoney(amount: number, currency: string): string {
-    const normalized = currency.trim().toUpperCase() || "LYD";
-
-    if (normalized === "LYD") {
-        return `${amount.toFixed(2)} د.ل`;
-    }
-
-    return `${amount.toFixed(2)} ${normalized}`;
-}
-
 function absoluteReceiptUrl(value: string | null): string | null {
     if (!value || typeof window === "undefined") {
         return null;
@@ -184,44 +165,25 @@ function absoluteReceiptUrl(value: string | null): string | null {
     }
 }
 
-function arabicWhatsAppOrderMessage(order: PublicOrder): string {
+function whatsAppOrderMessage(order: PublicOrder): string {
     const receiptUrl = absoluteReceiptUrl(order.receiptUrl);
-    const orderNumber = String(order.id).padStart(6, "0");
-    const bankTransfer =
-        isBankTransferPaymentMethod(order.paymentMethod) ||
+    const bankTransfer = isBankTransferPaymentMethod(order.paymentMethod) ||
         order.paymentStatus === "AwaitingReview";
-    const ezonePay = isEzonePayPaymentMethod(order.paymentMethod);
-    const paymentMethod = bankTransfer
-        ? "تحويل مصرفي"
-        : ezonePay
-          ? "الدفع بالبطاقة"
-          : "الدفع نقدًا عند الاستلام";
-
+    const card = isEzonePayPaymentMethod(order.paymentMethod);
+    const method = bankTransfer ? "Bank transfer" : card ? "Card" : "Cash on delivery";
+    const money = (amount: number) => formatStorefrontMoney(amount, order.currency);
     const lines = [
-        "السلام عليكم،",
+        `Hello, I placed order #${String(order.id).padStart(6, "0")} in your shop.`,
         "",
-        "تم إنشاء طلب جديد من متجركم.",
-        "",
-        `رقم الطلب: #${orderNumber}`,
-        `اسم العميل: ${order.customerName}`,
-        `رقم الهاتف: ${order.customerPhone ?? "غير متوفر"}`,
-        `طريقة الدفع: ${paymentMethod}`,
-        "",
-        `قيمة المنتجات: ${arabicMoney(order.subtotal, order.currency)}`,
-        `رسوم التوصيل نقدًا عند الاستلام: ${arabicMoney(order.cashDueOnDelivery, order.currency)}`,
-        `الإجمالي: ${arabicMoney(order.totalAmount, order.currency)}`,
-        "",
-        bankTransfer
-            ? "سيتم تحويل قيمة المنتجات فقط، وتُدفع رسوم التوصيل نقدًا عند الاستلام."
-            : ezonePay
-              ? "تم دفع قيمة المنتجات بالبطاقة، وتُدفع رسوم التوصيل نقدًا عند الاستلام."
-              : "سيتم دفع قيمة المنتجات ورسوم التوصيل نقدًا عند الاستلام.",
+        `Customer: ${order.customerName}`,
+        `Phone: ${order.customerPhone ?? "Not provided"}`,
+        `Payment method: ${method}`,
+        `Items: ${money(order.subtotal)}`,
+        `Delivery: ${money(order.shippingAmount)}`,
+        `Total: ${money(order.totalAmount)}`,
+        `Cash due on delivery: ${money(order.cashDueOnDelivery)}`,
     ];
-
-    if (receiptUrl) {
-        lines.push("", "رابط إيصال الطلب:", receiptUrl);
-    }
-
+    if (receiptUrl) lines.push("", "Order receipt:", receiptUrl);
     return lines.join("\n");
 }
 
@@ -232,16 +194,9 @@ interface DarbAssabilPublicErrorBody {
 
 function publicShippingQuoteError(
     exception: unknown,
-    text: (
-        english: string,
-        arabic: string,
-    ) => string,
 ): string {
     if (!(exception instanceof ApiError)) {
-        return text(
-            "Delivery price could not be calculated. Try again.",
-            "تعذر احتساب سعر التوصيل. حاول مرة أخرى.",
-        );
+        return "Delivery price could not be calculated. Try again.";
     }
 
     const body =
@@ -255,10 +210,7 @@ function publicShippingQuoteError(
         code === "DARB_ASSABIL_SHIPPING_NOT_CONFIGURED" ||
         code === "DARB_ASSABIL_CHECKOUT_UNAVAILABLE"
     ) {
-        return text(
-            "Delivery is not fully configured for this store.",
-            "خدمة التوصيل غير مكتملة الإعداد لهذا المتجر.",
-        );
+        return "Delivery is not fully configured for this store.";
     }
 
     if (
@@ -266,10 +218,7 @@ function publicShippingQuoteError(
         code === "DARB_ASSABIL_UNAVAILABLE" ||
         code === "DARB_ASSABIL_RATE_LIMITED"
     ) {
-        return text(
-            "The delivery provider is temporarily unavailable.",
-            "شركة التوصيل غير متاحة مؤقتًا.",
-        );
+        return "The delivery provider is temporarily unavailable.";
     }
 
     if (
@@ -279,10 +228,7 @@ function publicShippingQuoteError(
         return body.message;
     }
 
-    return text(
-        "Delivery price could not be calculated. Try again.",
-        "تعذر احتساب سعر التوصيل. حاول مرة أخرى.",
-    );
+    return "Delivery price could not be calculated. Try again.";
 }
 
 export function ProductsPageView({
@@ -295,11 +241,7 @@ export function ProductsPageView({
         currency,
         addToCart,
         navigateTo,
-        locale,
     } = useStorefrontRuntime();
-
-    const text = (english: string, arabic: string) =>
-        locale === "ar" ? arabic : english;
 
     const [query, setQuery] = useState("");
     const [category, setCategory] =
@@ -434,7 +376,7 @@ export function ProductsPageView({
                             ? "sf-catalog-filter-backdrop--open"
                             : "",
                     ].join(" ")}
-                    aria-label={text("Close filters", "إغلاق عوامل التصفية")}
+                    aria-label="Close filters"
                     onClick={() => setFiltersOpen(false)}
                 />
 
@@ -445,21 +387,15 @@ export function ProductsPageView({
                             ? "sf-catalog-filters--open"
                             : "",
                     ].join(" ")}
-                    aria-label={text("Product filters", "عوامل تصفية المنتجات")}
+                    aria-label="Product filters"
                 >
                     <div className="sf-catalog-filters__title">
                         <div>
-                            <strong>{text("Filters", "التصفية")}</strong>
+                            <strong>Filters</strong>
                             <small>
                                 {activeFilterCount > 0
-                                    ? text(
-                                          `${activeFilterCount} active`,
-                                          `${activeFilterCount} مفعّلة`,
-                                      )
-                                    : text(
-                                          "Narrow your results",
-                                          "حدّد نتائجك",
-                                      )}
+                                    ? `${activeFilterCount} active`
+                                    : "Narrow your results"}
                             </small>
                         </div>
                         <button
@@ -468,14 +404,14 @@ export function ProductsPageView({
                                 setFiltersOpen(false)
                             }
                         >
-                            {text("Close", "إغلاق")}
+                            Close
                         </button>
                     </div>
 
                     {settings.showCategoryFilters &&
                         categories.length > 1 && (
                         <div className="sf-filter-group">
-                            <h3>{text("Category", "الفئة")}</h3>
+                            <h3>Category</h3>
                             {categories.map((item) => (
                                 <button
                                     type="button"
@@ -489,7 +425,7 @@ export function ProductsPageView({
                                         setCategory(item)
                                     }
                                 >
-                                <span>{item || text("All", "الكل")}</span>
+                                <span>{item || "All"}</span>
                                     {item === category && (
                                         <Check size={14} />
                                     )}
@@ -500,7 +436,7 @@ export function ProductsPageView({
 
                     {settings.showAvailabilityFilter && (
                         <div className="sf-filter-group">
-                            <h3>{text("Availability", "التوفر")}</h3>
+                            <h3>Availability</h3>
                             <label>
                                 <input
                                     type="checkbox"
@@ -511,14 +447,14 @@ export function ProductsPageView({
                                         )
                                     }
                                 />
-                                {text("In stock only", "المتوفر فقط")}
+                                In stock only
                             </label>
                         </div>
                     )}
 
                     {settings.showPriceFilter && (
                         <div className="sf-filter-group">
-                            <h3>{text("Price", "السعر")}</h3>
+                            <h3>Price</h3>
                             <div className="sf-price-preview">
                                 <span>
                                     {formatStorefrontMoney(
@@ -550,17 +486,14 @@ export function ProductsPageView({
                             disabled={activeFilterCount === 0}
                             onClick={clearFilters}
                         >
-                            {text("Clear filters", "مسح التصفية")}
+                            Clear filters
                         </button>
                         <button
                             type="button"
                             className="sf-catalog-filter-actions__apply"
                             onClick={() => setFiltersOpen(false)}
                         >
-                            {text(
-                                `Show ${filteredProducts.length} products`,
-                                `عرض ${filteredProducts.length} منتجات`,
-                            )}
+                            {`Show ${filteredProducts.length} products`}
                         </button>
                     </div>
                 </aside>
@@ -571,7 +504,7 @@ export function ProductsPageView({
                             <strong>
                                 {filteredProducts.length}
                             </strong>{" "}
-                            {text("products", "منتجات")}
+                            products
                         </div>
 
                         <div className="sf-catalog-toolbar__actions">
@@ -586,7 +519,7 @@ export function ProductsPageView({
                                 <SlidersHorizontal
                                     size={16}
                                 />
-                                {text("Filters", "التصفية")}
+                                Filters
                                 {activeFilterCount > 0 && (
                                     <span className="sf-filter-toggle__count">
                                         {activeFilterCount}
@@ -605,16 +538,16 @@ export function ProductsPageView({
                                 aria-label="Sort products"
                             >
                                 <option value="newest">
-                                    {text("Newest", "الأحدث")}
+                                    Newest
                                 </option>
                                 <option value="price-asc">
-                                    {text("Price: low to high", "السعر: من الأقل للأعلى")}
+                                    Price: low to high
                                 </option>
                                 <option value="price-desc">
-                                    {text("Price: high to low", "السعر: من الأعلى للأقل")}
+                                    Price: high to low
                                 </option>
                                 <option value="name">
-                                    {text("Name", "الاسم")}
+                                    Name
                                 </option>
                             </select>
                         </div>
@@ -764,11 +697,7 @@ export function ProductDetailsPageView({
         products,
         addToCart,
         navigateTo,
-        locale,
     } = useStorefrontRuntime();
-
-    const text = (english: string, arabic: string) =>
-        locale === "ar" ? arabic : english;
 
     const product = productSlug
         ? products.find(
@@ -912,10 +841,10 @@ export function ProductDetailsPageView({
                         <p className="sf-eyebrow">
                             <span />
                             {product.productType === "Digital"
-                                ? text("Digital product", "منتج رقمي")
+                                ? "Digital product"
                                 : product.featured
-                                  ? text("Featured product", "منتج مميز")
-                                  : text("Product", "منتج")}
+                                  ? "Featured product"
+                                  : "Product"}
                         </p>
                         <h1>{product.name}</h1>
                         <div className="sf-product-info__price">
@@ -932,7 +861,7 @@ export function ProductDetailsPageView({
 
                         {product.colors.length > 0 && (
                             <fieldset className="mt-5">
-                                <legend className="text-sm font-semibold text-current">{text("Color", "اللون")}</legend>
+                                <legend className="text-sm font-semibold text-current">Color</legend>
                                 <div className="mt-3 flex flex-wrap gap-2">
                                     {product.colors.map((color) => (
                                         <button key={color.hex} type="button" onClick={() => {
@@ -949,7 +878,7 @@ export function ProductDetailsPageView({
                                                     loading="lazy"
                                                 />
                                             ) : null}
-                                            {color.name} {color.stockQuantity <= 0 ? `(${text("Out of stock", "غير متوفر")})` : null}
+                                            {color.name} {color.stockQuantity <= 0 ? `(Out of stock)` : null}
                                         </button>
                                     ))}
                                 </div>
@@ -961,11 +890,11 @@ export function ProductDetailsPageView({
                                 <span />
                                 {product.colors.length > 0 && selectedColor
                                     ? selectedColor.stockQuantity <= 0
-                                        ? text("Out of stock", "غير متوفر")
+                                        ? "Out of stock"
                                         : selectedColor.stockQuantity <= 5
-                                          ? text(`Only ${selectedColor.stockQuantity} left`, `متبقي ${selectedColor.stockQuantity} فقط`)
-                                          : text("In stock", "متوفر")
-                                    : productAvailabilityLabel(product, locale)}
+                                          ? `Only ${selectedColor.stockQuantity} left`
+                                          : "In stock"
+                                    : productAvailabilityLabel(product)}
                             </div>
                         )}
 
@@ -1033,15 +962,15 @@ export function ProductDetailsPageView({
                                     <>
                                         <div>
                                             <LockKeyhole size={18} />
-                                            {text("Delivered after payment", "يتم التسليم بعد الدفع")}
+                                            Delivered after payment
                                         </div>
                                         <div>
                                             <ShieldCheck size={18} />
-                                            {text("Secure checkout", "دفع آمن")}
+                                            Secure checkout
                                         </div>
                                         <div>
                                             <PackageCheck size={18} />
-                                            {text("Code-based delivery", "التسليم عبر كود")}
+                                            Code-based delivery
                                         </div>
                                     </>
                                 ) : (
@@ -1052,7 +981,7 @@ export function ProductDetailsPageView({
                                         </div>
                                         <div>
                                             <ShieldCheck size={18} />
-                                            {text("Secure checkout", "دفع آمن")}
+                                            Secure checkout
                                         </div>
                                         <div>
                                             <PackageCheck size={18} />
@@ -1072,9 +1001,9 @@ export function ProductDetailsPageView({
                         <div>
                             <p className="sf-eyebrow">
                                 <span />
-                                {text("You may also like", "قد يعجبك أيضًا")}
+                                You may also like
                             </p>
-                            <h2>{text("Complete the collection", "أكمل مجموعتك")}</h2>
+                            <h2>Complete the collection</h2>
                         </div>
                         <button
                             type="button"
@@ -1083,7 +1012,7 @@ export function ProductDetailsPageView({
                                 navigateTo("/products")
                             }
                         >
-                            {text("View all products", "عرض كل المنتجات")}
+                            View all products
                             <ArrowRight size={15} />
                         </button>
                     </div>
@@ -1110,17 +1039,17 @@ export function ProductDetailsPageView({
                                             {relatedImage ? (
                                                 <img src={relatedImage} alt={relatedProduct.name} loading="lazy" decoding="async" />
                                             ) : (
-                                                <span>{text("Product image", "صورة المنتج")}</span>
+                                                <span>Product image</span>
                                             )}
                                             {!relatedAvailable && (
                                                 <span className="sf-catalog-card__availability">
-                                                    {text("Out of stock", "غير متوفر")}
+                                                    Out of stock
                                                 </span>
                                             )}
                                         </button>
                                         <div className="sf-catalog-card__body">
                                             <button type="button" onClick={() => navigateTo(`/products/${relatedProduct.slug}`)}>
-                                                <span>{relatedProduct.productType === "Digital" ? text("Digital product", "منتج رقمي") : text("Product", "منتج")}</span>
+                                                <span>{relatedProduct.productType === "Digital" ? "Digital product" : "Product"}</span>
                                                 <strong>{relatedProduct.name}</strong>
                                             </button>
                                             <div>
@@ -1143,15 +1072,11 @@ export function CartPageView() {
         cartItems,
         cartSubtotal,
         currency,
-        locale,
         mode,
         updateCartQuantity,
         removeFromCart,
         navigateTo,
     } = useStorefrontRuntime();
-
-    const text = (english: string, arabic: string) =>
-        locale === "ar" ? arabic : english;
 
     return (
         <main className="sf-system-page sf-cart-page">
@@ -1258,7 +1183,7 @@ export function CartPageView() {
                                     <div className="sf-cart-line__content">
                                         <span>
                                             {item.product.productType === "Digital"
-                                                ? text("Digital product", "منتج رقمي")
+                                                ? "Digital product"
                                                 : item.product.featured
                                                   ? "Featured"
                                                   : "Product"}
@@ -1268,10 +1193,7 @@ export function CartPageView() {
                                         </strong>
                                         {item.colorName ? (
                                             <small>
-                                                {text(
-                                                    `Color: ${item.colorName}`,
-                                                    `اللون: ${item.colorName}`,
-                                                )}
+                                                {`Color: ${item.colorName}`}
                                             </small>
                                         ) : null}
                                         <small>
@@ -1342,7 +1264,7 @@ export function CartPageView() {
 
                                     <div className="sf-cart-line__footer">
                                         <span>
-                                            {text("Line total", "إجمالي المنتج")}
+                                            Line total
                                         </span>
                                         <strong>
                                             {formatStorefrontMoney(
@@ -1560,7 +1482,6 @@ export function CheckoutPageView() {
         cartItems,
         cartSubtotal,
         currency,
-        locale,
         clearCart,
         navigateTo,
         mode,
@@ -1611,9 +1532,6 @@ export function CheckoutPageView() {
     const checkoutSubmissionInFlight = useRef(false);
     const checkoutIdempotencyKey = useRef<string | null>(null);
 
-    const text = (english: string, arabic: string) =>
-        locale === "ar" ? arabic : english;
-
     const physicalCartItems = useMemo(
         () => cartItems.filter((item) => item.product.productType !== "Digital"),
         [cartItems],
@@ -1649,10 +1567,7 @@ export function CheckoutPageView() {
                 if (!cancelled) {
                     setShippingOptions(null);
                     setShippingError(
-                        text(
-                            "Delivery locations could not be loaded. Refresh the page and try again.",
-                            "تعذر تحميل مناطق التوصيل. حدّث الصفحة وحاول مرة أخرى.",
-                        ),
+                        "Delivery locations could not be loaded. Refresh the page and try again.",
                     );
                 }
             })
@@ -1665,7 +1580,7 @@ export function CheckoutPageView() {
         return () => {
             cancelled = true;
         };
-    }, [merchantSlug, mode, locale]);
+    }, [merchantSlug, mode]);
 
     useEffect(() => {
         let cancelled = false;
@@ -1714,10 +1629,7 @@ export function CheckoutPageView() {
                 if (!cancelled) {
                     setPaymentOptions(null);
                     setPaymentError(
-                        text(
-                            "Payment methods could not be loaded. Refresh the page and try again.",
-                            "تعذر تحميل طرق الدفع. حدّث الصفحة وحاول مرة أخرى.",
-                        ),
+                        "Payment methods could not be loaded. Refresh the page and try again.",
                     );
                 }
             })
@@ -1730,7 +1642,7 @@ export function CheckoutPageView() {
         return () => {
             cancelled = true;
         };
-    }, [currency, merchantSlug, mode, locale, containsDigitalProducts]);
+    }, [currency, merchantSlug, mode, containsDigitalProducts]);
 
     const deliveryEnabled = hasPhysicalProducts && shippingOptions?.enabled === true;
 
@@ -1806,7 +1718,6 @@ export function CheckoutPageView() {
                         setQuoteError(
                             publicShippingQuoteError(
                                 exception,
-                                text,
                             ),
                         );
                     }
@@ -1832,7 +1743,6 @@ export function CheckoutPageView() {
         merchantSlug,
         mode,
         selectedAreaOption,
-        locale,
     ]);
 
     const customerShippingAmount =
@@ -1846,32 +1756,26 @@ export function CheckoutPageView() {
         }
 
         const lines = [
-            `${text("Bank", "المصرف")}: ${paymentOptions.bankName}`,
-            `${text("Account holder", "اسم صاحب الحساب")}: ${paymentOptions.accountHolderName}`,
+            `Bank: ${paymentOptions.bankName}`,
+            `Account holder: ${paymentOptions.accountHolderName}`,
             paymentOptions.accountNumber
-                ? `${text("Account number", "رقم الحساب")}: ${paymentOptions.accountNumber}`
+                ? `Account number: ${paymentOptions.accountNumber}`
                 : null,
             paymentOptions.iban
                 ? `IBAN: ${paymentOptions.iban}`
                 : null,
-            `${text("Amount", "المبلغ")}: ${formatStorefrontMoney(
+            `Amount: ${formatStorefrontMoney(
                 cartSubtotal,
                 paymentOptions.currency || currency,
             )}`,
-            `${text("Delivery due in cash" , "رسوم التوصيل نقدًا عند الاستلام")}: ${formatStorefrontMoney(
+            `Delivery due in cash: ${formatStorefrontMoney(
                 customerShippingAmount,
                 paymentOptions.currency || currency,
             )}`,
-            `${text("Customer", "العميل")}: ${`${customerFirstName.trim()} ${customerLastName.trim()}`.trim() || text("Store customer", "عميل المتجر")}`,
+            `Customer: ${`${customerFirstName.trim()} ${customerLastName.trim()}`.trim() || "Store customer"}`,
             containsDigitalProducts
-                ? text(
-                    "Payment note: After transferring, upload the successful transfer receipt to this order for merchant approval.",
-                    "ملاحظة الدفع: بعد التحويل، ارفع إيصال التحويل الناجح إلى هذا الطلب ليتمكن التاجر من مراجعته واعتماده.",
-                )
-                : text(
-                    "Payment note: After transferring, send the payment receipt to the merchant through WhatsApp.",
-                    "ملاحظة الدفع: بعد التحويل، أرسل إيصال الدفع إلى التاجر عبر واتساب.",
-                ),
+                ? "Payment note: After transferring, upload the successful transfer receipt to this order for merchant approval."
+                : "Payment note: After transferring, send the payment receipt to the merchant through WhatsApp.",
         ].filter((line): line is string => Boolean(line));
 
         const value = lines.join("\n");
@@ -1893,10 +1797,7 @@ export function CheckoutPageView() {
             window.setTimeout(() => setBankDetailsCopied(false), 2_000);
         } catch {
             setError(
-                text(
-                    "Bank details could not be copied. Select and copy them manually.",
-                    "تعذر نسخ بيانات الحساب. حدّدها وانسخها يدويًا.",
-                ),
+                "Bank details could not be copied. Select and copy them manually.",
             );
         }
     }
@@ -1915,28 +1816,19 @@ export function CheckoutPageView() {
         }
         if (!customerFirstName.trim() || !customerLastName.trim()) {
             setError(
-                text(
-                    "First name and last name are required.",
-                    "الاسم الأول واسم العائلة مطلوبان.",
-                ),
+                "First name and last name are required.",
             );
             return;
         }
         if (!paymentOptions || paymentLoading || paymentError) {
             setError(
-                text(
-                    "Wait for payment methods to load before placing the order.",
-                    "انتظر حتى يتم تحميل طرق الدفع قبل تأكيد الطلب.",
-                ),
+                "Wait for payment methods to load before placing the order.",
             );
             return;
         }
         if (containsDigitalProducts && paymentMethod === "Cash") {
             setError(
-                text(
-                    "Cash on delivery is not available when the cart contains a digital product.",
-                    "الدفع عند الاستلام غير متاح عندما تحتوي السلة على منتج رقمي.",
-                ),
+                "Cash on delivery is not available when the cart contains a digital product.",
             );
             return;
         }
@@ -1946,10 +1838,7 @@ export function CheckoutPageView() {
             !paymentOptions.ezonePayEnabled
         ) {
             setError(
-                text(
-                    "This store has not enabled a payment method that can be used for digital products.",
-                    "لم يفعّل هذا المتجر طريقة دفع يمكن استخدامها للمنتجات الرقمية.",
-                ),
+                "This store has not enabled a payment method that can be used for digital products.",
             );
             return;
         }
@@ -1962,19 +1851,13 @@ export function CheckoutPageView() {
                 !paymentOptions.ezonePayEnabled)
         ) {
             setError(
-                text(
-                    "The selected payment method is not available.",
-                    "طريقة الدفع المختارة غير متاحة.",
-                ),
+                "The selected payment method is not available.",
             );
             return;
         }
         if (!libyanPhoneForRequest(customerPhone)) {
             setError(
-                text(
-                    "Enter a valid Libyan phone number.",
-                    "أدخل رقم هاتف ليبي صحيحًا.",
-                ),
+                "Enter a valid Libyan phone number.",
             );
             return;
         }
@@ -1982,19 +1865,13 @@ export function CheckoutPageView() {
         if (deliveryEnabled) {
             if (!destinationCity || !selectedAreaOption) {
                 setError(
-                    text(
-                        "Select a delivery city and area.",
-                        "اختر مدينة ومنطقة التوصيل.",
-                    ),
+                    "Select a delivery city and area.",
                 );
                 return;
             }
             if (!shippingQuote || quoteLoading || quoteError) {
                 setError(
-                    text(
-                        "Wait for the delivery price to be calculated before placing the order.",
-                        "انتظر حتى يتم احتساب سعر التوصيل قبل تأكيد الطلب.",
-                    ),
+                    "Wait for the delivery price to be calculated before placing the order.",
                 );
                 return;
             }
@@ -2003,12 +1880,7 @@ export function CheckoutPageView() {
         if (paymentMethod === "BankTransfer" && bankTransferProof !== null) {
             const proofError = paymentProofFileError(bankTransferProof);
             if (proofError) {
-                setError(text(
-                    proofError,
-                    proofError === "Payment proof image cannot exceed 5 MB"
-                        ? "يجب ألا يتجاوز حجم صورة إثبات الدفع 5 ميجابايت."
-                        : "يُسمح فقط بصور إثبات الدفع بصيغة JPG أو PNG.",
-                ));
+                setError(proofError);
                 return;
             }
         }
@@ -2058,10 +1930,7 @@ export function CheckoutPageView() {
             if (paymentMethod === "EzonePay") {
                 if (!order.paymentRedirectUrl || !order.paymentStatusToken) {
                     throw new Error(
-                        text(
-                            "A secure card payment page could not be opened.",
-                            "تعذر فتح صفحة الدفع الآمنة بالبطاقة.",
-                        ),
+                        "A secure card payment page could not be opened.",
                     );
                 }
                 setRedirecting(true);
@@ -2093,10 +1962,7 @@ export function CheckoutPageView() {
             setError(
                 exception instanceof Error
                     ? exception.message
-                    : text(
-                          "The order could not be created.",
-                          "تعذر إنشاء الطلب.",
-                      ),
+                    : "The order could not be created.",
             );
         } finally {
             checkoutSubmissionInFlight.current = false;
@@ -2109,8 +1975,8 @@ export function CheckoutPageView() {
             <main className="sf-checkout-page">
                 <section className="sf-container sf-cart-page__empty" role="status" aria-live="polite">
                     <LoaderCircle size={30} className="sf-spin" />
-                    <h2>{text("Preparing your order", "جارٍ تجهيز طلبك")}</h2>
-                    <p>{text("Please wait while we take you to the next step.", "يرجى الانتظار بينما ننتقل بك إلى الخطوة التالية.")}</p>
+                    <h2>Preparing your order</h2>
+                    <p>Please wait while we take you to the next step.</p>
                 </section>
             </main>
         );
@@ -2121,19 +1987,16 @@ export function CheckoutPageView() {
             <main className="sf-checkout-page">
                 <section className="sf-container sf-cart-page__empty">
                     <ShoppingBag size={32} />
-                    <h2>{text("Your cart is empty", "سلتك فارغة")}</h2>
+                    <h2>Your cart is empty</h2>
                     <p>
-                        {text(
-                            "Add at least one product before starting checkout.",
-                            "أضف منتجًا واحدًا على الأقل قبل بدء الدفع.",
-                        )}
+                        Add at least one product before starting checkout.
                     </p>
                     <button
                         type="button"
                         className="sf-button sf-button--primary"
                         onClick={() => navigateTo("/products")}
                     >
-                        {text("Browse products", "تصفح المنتجات")}
+                        Browse products
                         <ArrowRight size={17} />
                     </button>
                 </section>
@@ -2157,30 +2020,24 @@ export function CheckoutPageView() {
                         onClick={() => navigateTo("/cart")}
                     >
                         <ArrowLeft size={15} />
-                        {text("Return to cart", "العودة إلى السلة")}
+                        Return to cart
                     </button>
 
                     <p className="sf-eyebrow">
                         <span />
-                        {text("Secure checkout", "دفع آمن")}
+                        Secure checkout
                     </p>
-                    <h1>{text("Place your order", "إتمام الطلب")}</h1>
+                    <h1>Place your order</h1>
                     <p className="sf-checkout-intro">
                         {mode === "public"
-                            ? text(
-                                  "Enter your details, choose a payment method and review the final delivery price.",
-                                  "أدخل بياناتك واختر طريقة الدفع وراجع سعر التوصيل النهائي.",
-                              )
-                            : text(
-                                  "This preview uses the real cart but does not create an order.",
-                                  "تستخدم هذه المعاينة السلة الحقيقية لكنها لا تنشئ طلبًا.",
-                              )}
+                            ? "Enter your details, choose a payment method and review the final delivery price."
+                            : "This preview uses the real cart but does not create an order."}
                     </p>
 
                 <aside className="sf-order-summary sf-order-summary--mobile">
                     <div className="sf-order-summary__title">
                         <ShoppingBag size={18} />
-                        {text("Order summary", "ملخص الطلب")}
+                        Order summary
                     </div>
                     <div className="sf-order-items">
                         {cartItems.map((item) => {
@@ -2212,16 +2069,10 @@ export function CheckoutPageView() {
                                         </strong>
                                         {item.colorName ? (
                                             <small>
-                                                {text(
-                                                    `Color: ${item.colorName}`,
-                                                    `اللون: ${item.colorName}`,
-                                                )}
+                                                {`Color: ${item.colorName}`}
                                             </small>
                                         ) : null}
-                                        {text(
-                                            "Quantity",
-                                            "الكمية",
-                                        )}{" "}
+                                        Quantity{" "}
                                         {item.quantity}
                                     </span>
                                     <strong>
@@ -2238,7 +2089,7 @@ export function CheckoutPageView() {
                     </div>
                     <dl className="sf-order-summary__totals">
                         <div>
-                            <dt>{text("Subtotal", "المجموع الفرعي")}</dt>
+                            <dt>Subtotal</dt>
                             <dd>
                                 {formatStorefrontMoney(
                                     cartSubtotal,
@@ -2248,13 +2099,10 @@ export function CheckoutPageView() {
                         </div>
                         {hasPhysicalProducts && (
                             <div>
-                                <dt>{text("Delivery", "التوصيل")}</dt>
+                                <dt>Delivery</dt>
                                 <dd>
                                     {quoteLoading
-                                        ? text(
-                                              "Calculating...",
-                                              "جارٍ الاحتساب...",
-                                          )
+                                        ? "Calculating..."
                                         : deliveryEnabled
                                           ? shippingQuote
                                               ? formatStorefrontMoney(
@@ -2262,10 +2110,7 @@ export function CheckoutPageView() {
                                                     shippingQuote.currency ||
                                                         currency,
                                                 )
-                                              : text(
-                                                    "Select city and area",
-                                                    "اختر المدينة والمنطقة",
-                                                )
+                                              : "Select city and area"
                                           : formatStorefrontMoney(
                                                 0,
                                                 currency,
@@ -2274,7 +2119,7 @@ export function CheckoutPageView() {
                             </div>
                         )}
                         <div className="sf-order-summary__total">
-                            <dt>{text("Order total", "إجمالي الطلب")}</dt>
+                            <dt>Order total</dt>
                             <dd>
                                 {formatStorefrontMoney(
                                     checkoutTotal,
@@ -2292,43 +2137,22 @@ export function CheckoutPageView() {
                                 ? "sf-payment-breakdown--cash"
                                 : "sf-payment-breakdown--split"
                         }`}
-                        aria-label={text(
-                            "Payment breakdown",
-                            "تفاصيل الدفع",
-                        )}
+                        aria-label="Payment breakdown"
                     >
                         <div className="sf-payment-breakdown__heading">
                             <strong>
                                 {paymentMethod === "Cash"
-                                    ? text(
-                                          "Pay everything on delivery",
-                                          "ادفع كامل المبلغ عند الاستلام",
-                                      )
+                                    ? "Pay everything on delivery"
                                     : hasPhysicalProducts
-                                      ? text(
-                                            "Payment split",
-                                            "تقسيم الدفع",
-                                        )
-                                      : text(
-                                            "Digital payment",
-                                            "الدفع الرقمي",
-                                        )}
+                                      ? "Payment split"
+                                      : "Digital payment"}
                             </strong>
                             <span>
                                 {paymentMethod === "Cash"
-                                    ? text(
-                                          "Products and delivery are paid in cash to the courier.",
-                                          "تُدفع قيمة المنتجات والتوصيل نقدًا للمندوب.",
-                                      )
+                                    ? "Products and delivery are paid in cash to the courier."
                                     : hasPhysicalProducts
-                                      ? text(
-                                            "Pay for products now. Pay the delivery fee in cash when the order arrives.",
-                                            "ادفع قيمة المنتجات الآن، والتوصيل نقدًا عند الاستلام.",
-                                        )
-                                      : text(
-                                            "Pay for the digital products now. Your codes are delivered after payment is confirmed.",
-                                            "ادفع قيمة المنتجات الرقمية الآن. يتم تسليم الأكواد بعد تأكيد الدفع.",
-                                        )}
+                                      ? "Pay for products now. Pay the delivery fee in cash when the order arrives."
+                                      : "Pay for the digital products now. Your codes are delivered after payment is confirmed."}
                             </span>
                         </div>
 
@@ -2336,16 +2160,10 @@ export function CheckoutPageView() {
                             <div className="sf-payment-breakdown__row sf-payment-breakdown__row--primary">
                                 <span>
                                     <strong>
-                                        {text(
-                                            "Cash to courier",
-                                            "نقدًا للمندوب",
-                                        )}
+                                        Cash to courier
                                     </strong>
                                     <small>
-                                        {text(
-                                            "Products + delivery",
-                                            "المنتجات + التوصيل",
-                                        )}
+                                        Products + delivery
                                     </small>
                                 </span>
                                 <strong className="sf-payment-breakdown__amount">
@@ -2362,21 +2180,12 @@ export function CheckoutPageView() {
                                 <div className="sf-payment-breakdown__row sf-payment-breakdown__row--primary">
                                     <span>
                                         <strong>
-                                            {text(
-                                                "Products",
-                                                "المنتجات",
-                                            )}
+                                            Products
                                         </strong>
                                         <small>
                                             {paymentMethod === "EzonePay"
-                                                ? text(
-                                                      "Pay now by card",
-                                                      "الدفع الآن بالبطاقة",
-                                                  )
-                                                : text(
-                                                      "Pay now by bank transfer",
-                                                      "الدفع الآن عبر التحويل المصرفي",
-                                                  )}
+                                                ? "Pay now by card"
+                                                : "Pay now by bank transfer"}
                                         </small>
                                     </span>
                                     <strong className="sf-payment-breakdown__amount">
@@ -2392,16 +2201,10 @@ export function CheckoutPageView() {
                                     <div className="sf-payment-breakdown__row">
                                         <span>
                                             <strong>
-                                                {text(
-                                                    "Delivery",
-                                                    "التوصيل",
-                                                )}
+                                                Delivery
                                             </strong>
                                             <small>
-                                                {text(
-                                                    "Pay in cash on delivery",
-                                                    "الدفع نقدًا عند الاستلام",
-                                                )}
+                                                Pay in cash on delivery
                                             </small>
                                         </span>
                                         <strong className="sf-payment-breakdown__amount">
@@ -2422,11 +2225,11 @@ export function CheckoutPageView() {
                     <div className="sf-checkout-block">
                         <div className="sf-checkout-block__heading">
                             <span>1</span>
-                            {text("Customer details", "بيانات العميل")}
+                            Customer details
                         </div>
                         <div className="sf-form-row">
                             <label>
-                                {text("First name", "الاسم الأول")}
+                                First name
                                 <input
                                     required
                                     value={customerFirstName}
@@ -2440,7 +2243,7 @@ export function CheckoutPageView() {
                                 />
                             </label>
                             <label>
-                                {text("Last name", "اسم العائلة")}
+                                Last name
                                 <input
                                     required
                                     value={customerLastName}
@@ -2456,7 +2259,7 @@ export function CheckoutPageView() {
                         </div>
                         <div className="sf-form-row">
                             <label>
-                                {text("Email", "البريد الإلكتروني")}
+                                Email
                                 <input
                                     required
                                     type="email"
@@ -2471,7 +2274,7 @@ export function CheckoutPageView() {
                                 />
                             </label>
                             <label>
-                                {text("Phone number", "رقم الهاتف")}
+                                Phone number
                                 <div className="sf-phone-field" dir="ltr">
                                     <span className="sf-phone-prefix">+218</span>
                                     <input
@@ -2489,10 +2292,7 @@ export function CheckoutPageView() {
                                         placeholder="91 234 5678"
                                         maxLength={10}
                                         autoComplete="tel-national"
-                                        aria-label={text(
-                                            "Libyan phone number without country code",
-                                            "رقم الهاتف الليبي بدون رمز الدولة",
-                                        )}
+                                        aria-label="Libyan phone number without country code"
                                     />
                                 </div>
                             </label>
@@ -2503,14 +2303,11 @@ export function CheckoutPageView() {
                         <div className="sf-checkout-block">
                             <div className="sf-checkout-block__heading">
                                 <span>2</span>
-                                {text(
-                                    "Delivery destination",
-                                    "وجهة التوصيل",
-                                )}
+                                Delivery destination
                             </div>
                             <div className="sf-form-row">
                                 <label>
-                                    {text("City", "المدينة")}
+                                    City
                                     <select
                                         required
                                         value={destinationCity}
@@ -2524,10 +2321,7 @@ export function CheckoutPageView() {
                                         }}
                                     >
                                         <option value="">
-                                            {text(
-                                                "Select city",
-                                                "اختر المدينة",
-                                            )}
+                                            Select city
                                         </option>
                                         {shippingOptions?.cities.map(
                                             (option) => (
@@ -2542,7 +2336,7 @@ export function CheckoutPageView() {
                                     </select>
                                 </label>
                                 <label>
-                                    {text("Area", "المنطقة")}
+                                    Area
                                     <select
                                         required
                                         disabled={!selectedCityOption}
@@ -2555,14 +2349,8 @@ export function CheckoutPageView() {
                                     >
                                         <option value="">
                                             {selectedCityOption
-                                                ? text(
-                                                      "Select area",
-                                                      "اختر المنطقة",
-                                                  )
-                                                : text(
-                                                      "Select a city first",
-                                                      "اختر المدينة أولاً",
-                                                  )}
+                                                ? "Select area"
+                                                : "Select a city first"}
                                         </option>
                                         {selectedCityOption?.areas.map(
                                             (option) => (
@@ -2582,10 +2370,7 @@ export function CheckoutPageView() {
                                 </label>
                             </div>
                             <label>
-                                {text(
-                                    "Detailed address or nearby landmark",
-                                    "العنوان التفصيلي أو معلم قريب",
-                                )}
+                                Detailed address or nearby landmark
                                 <textarea
                                     value={destinationAddress}
                                     onChange={(event) =>
@@ -2599,10 +2384,7 @@ export function CheckoutPageView() {
                                 />
                             </label>
                             <label>
-                                {text(
-                                    "Google Maps location link (optional)",
-                                    "رابط موقع خرائط Google (اختياري)",
-                                )}
+                                Google Maps location link (optional)
                                 <input
                                     type="url"
                                     value={destinationGoogleMapsUrl}
@@ -2614,10 +2396,7 @@ export function CheckoutPageView() {
                                     placeholder="https://maps.google.com/..."
                                 />
                                 <small>
-                                    {text(
-                                        "Paste a full Google Maps link for a more precise delivery location.",
-                                        "ألصق رابطًا كاملاً من خرائط Google لموقع توصيل أكثر دقة.",
-                                    )}
+                                    Paste a full Google Maps link for a more precise delivery location.
                                 </small>
                             </label>
                         </div>
@@ -2626,22 +2405,17 @@ export function CheckoutPageView() {
                     <div className="sf-checkout-block">
                         <div className="sf-checkout-block__heading">
                             <span>{paymentStep}</span>
-                            {text("Payment method", "طريقة الدفع")}
+                            Payment method
                         </div>
 
                         {containsDigitalProducts && (
                             <div className="sf-digital-checkout-note">
                                 <LockKeyhole size={17} />
                                 <div>
-                                    <strong>{text("Digital delivery after payment", "التسليم الرقمي بعد الدفع")}</strong>
-                                    <p>{text(
-                                        hasPhysicalProducts
+                                    <strong>Digital delivery after payment</strong>
+                                    <p>{hasPhysicalProducts
                                             ? "Your digital codes are revealed after product payment is confirmed. Physical items continue through normal delivery."
-                                            : "Your digital codes are revealed securely after payment is confirmed. No shipping address or delivery fee is required.",
-                                        hasPhysicalProducts
-                                            ? "تظهر الأكواد الرقمية بعد تأكيد دفع قيمة المنتجات، بينما تستمر المنتجات المادية في مسار التوصيل المعتاد."
-                                            : "تظهر الأكواد الرقمية بشكل آمن بعد تأكيد الدفع. لا يلزم عنوان توصيل أو رسوم توصيل.",
-                                    )}</p>
+                                            : "Your digital codes are revealed securely after payment is confirmed. No shipping address or delivery fee is required."}</p>
                                 </div>
                             </div>
                         )}
@@ -2653,10 +2427,7 @@ export function CheckoutPageView() {
                             !paymentOptions.bankTransferEnabled &&
                             !paymentOptions.ezonePayEnabled && (
                                 <div className="sf-checkout-error">
-                                    {text(
-                                        "Digital products are unavailable for checkout because the merchant has not enabled bank transfer or card payment.",
-                                        "لا يمكن إتمام شراء المنتجات الرقمية لأن التاجر لم يفعّل التحويل المصرفي أو الدفع بالبطاقة.",
-                                    )}
+                                    Digital products are unavailable for checkout because the merchant has not enabled bank transfer or card payment.
                                 </div>
                             )
                         }
@@ -2667,10 +2438,7 @@ export function CheckoutPageView() {
                                     size={18}
                                     className="sf-spin"
                                 />
-                                {text(
-                                    "Loading payment methods...",
-                                    "جارٍ تحميل طرق الدفع...",
-                                )}
+                                Loading payment methods...
                             </div>
                         ) : (
                             <div className="sf-payment-methods">
@@ -2689,16 +2457,10 @@ export function CheckoutPageView() {
                                         <Banknote size={20} />
                                         <span>
                                             <strong>
-                                                {text(
-                                                    "Cash on delivery",
-                                                    "الدفع نقدًا عند الاستلام",
-                                                )}
+                                                Cash on delivery
                                             </strong>
                                             <small>
-                                                {text(
-                                                    "Pay when the order is delivered.",
-                                                    "ادفع عند تسليم الطلب.",
-                                                )}
+                                                Pay when the order is delivered.
                                             </small>
                                         </span>
                                         {paymentMethod === "Cash" && (
@@ -2725,21 +2487,12 @@ export function CheckoutPageView() {
                                         <Landmark size={20} />
                                         <span>
                                             <strong>
-                                                {text(
-                                                    "Bank transfer",
-                                                    "تحويل مصرفي",
-                                                )}
+                                                Bank transfer
                                             </strong>
                                             <small>
                                                 {containsDigitalProducts
-                                                    ? text(
-                                                        "Transfer the product total, then upload the successful transfer receipt to this order for approval.",
-                                                        "حوّل قيمة المنتجات، ثم ارفع إيصال التحويل الناجح إلى هذا الطلب ليتم اعتماده.",
-                                                    )
-                                                    : text(
-                                                        "Transfer the product total and send the receipt through WhatsApp. Delivery is paid in cash.",
-                                                        "حوّل قيمة المنتجات وأرسل الإيصال عبر واتساب. تُدفع رسوم التوصيل نقدًا.",
-                                                    )}
+                                                    ? "Transfer the product total, then upload the successful transfer receipt to this order for approval."
+                                                    : "Transfer the product total and send the receipt through WhatsApp. Delivery is paid in cash."}
                                             </small>
                                         </span>
                                         {paymentMethod ===
@@ -2764,16 +2517,10 @@ export function CheckoutPageView() {
                                         <CreditCard size={20} />
                                         <span>
                                             <strong>
-                                                {text(
-                                                    "Pay via banking services",
-                                                    "الدفع عبر الخدمات المصرفية",
-                                                )}
+                                                Pay via banking services
                                             </strong>
                                             <small>
-                                                {text(
-                                                    "Pay for products securely via banking services. Delivery is paid in cash upon arrival.",
-                                                    "ادفع قيمة المنتجات بأمان عبر الخدمات المصرفية. تُدفع رسوم التوصيل نقدًا عند الاستلام.",
-                                                )}
+                                                Pay for products securely via banking services. Delivery is paid in cash upon arrival.
                                             </small>
                                         </span>
                                         {paymentMethod === "EzonePay" && (
@@ -2789,10 +2536,7 @@ export function CheckoutPageView() {
                                 <div className="sf-bank-transfer-panel">
                                     <div className="sf-bank-transfer-toolbar">
                                         <p className="sf-bank-transfer-total">
-                                            {text(
-                                                "Transfer exactly",
-                                                "حوّل المبلغ التالي بالضبط",
-                                            )}
+                                            Transfer exactly
                                             <strong>
                                                 {formatStorefrontMoney(
                                                     cartSubtotal,
@@ -2808,14 +2552,8 @@ export function CheckoutPageView() {
                                         >
                                             <Copy size={16} />
                                             {bankDetailsCopied
-                                                ? text(
-                                                      "Bank details copied",
-                                                      "تم نسخ بيانات الحساب",
-                                                  )
-                                                : text(
-                                                      "Copy all bank details",
-                                                      "نسخ جميع بيانات الحساب",
-                                                  )}
+                                                ? "Bank details copied"
+                                                : "Copy all bank details"}
                                         </button>
                                     </div>
 
@@ -2823,21 +2561,12 @@ export function CheckoutPageView() {
                                         <Landmark size={18} />
                                         <p>
                                             <strong>
-                                                {text(
-                                                    "Pay by bank transfer",
-                                                    "ادفع عن طريق التحويل المصرفي",
-                                                )}
+                                                Pay by bank transfer
                                             </strong>
                                             <span>
                                                 {containsDigitalProducts
-                                                    ? text(
-                                                        "Transfer the product total shown above using your banking app. Upload the successful receipt to this order for merchant approval.",
-                                                        "حوّل قيمة المنتجات الموضحة أعلاه باستخدام تطبيق المصرف، ثم ارفع إيصال التحويل الناجح إلى هذا الطلب ليتمكن التاجر من مراجعته واعتماده.",
-                                                    )
-                                                    : text(
-                                                        "Transfer the product total shown above using your banking app. Upload the successful receipt for merchant approval. Delivery is paid separately in cash when the order arrives.",
-                                                        "حوّل قيمة المنتجات الموضحة أعلاه باستخدام تطبيق المصرف، ثم أرسل الإيصال إلى التاجر عبر واتساب. تُدفع رسوم التوصيل بشكل منفصل نقدًا عند الاستلام.",
-                                                    )}
+                                                    ? "Transfer the product total shown above using your banking app. Upload the successful receipt to this order for merchant approval."
+                                                    : "Transfer the product total shown above using your banking app. Upload the successful receipt for merchant approval. Delivery is paid separately in cash when the order arrives."}
                                             </span>
                                         </p>
                                     </div>
@@ -2845,10 +2574,7 @@ export function CheckoutPageView() {
                                     <dl className="sf-bank-details">
                                         <div>
                                             <dt>
-                                                {text(
-                                                    "Bank name",
-                                                    "اسم المصرف",
-                                                )}
+                                                Bank name
                                             </dt>
                                             <dd>
                                                 {
@@ -2858,10 +2584,7 @@ export function CheckoutPageView() {
                                         </div>
                                         <div>
                                             <dt>
-                                                {text(
-                                                    "Account holder",
-                                                    "اسم صاحب الحساب",
-                                                )}
+                                                Account holder
                                             </dt>
                                             <dd>
                                                 {
@@ -2872,10 +2595,7 @@ export function CheckoutPageView() {
                                         {paymentOptions.accountNumber && (
                                             <div>
                                                 <dt>
-                                                    {text(
-                                                        "Account number",
-                                                        "رقم الحساب",
-                                                    )}
+                                                    Account number
                                                 </dt>
                                                 <dd>
                                                     {
@@ -2899,12 +2619,9 @@ export function CheckoutPageView() {
                                             <div className="sf-payment-proof-upload__header">
                                                 <ImageUp size={18} />
                                                 <div>
-                                                    <strong>{text("Payment proof", "إثبات الدفع")}</strong>
+                                                    <strong>Payment proof</strong>
                                                     <span>
-                                                        {text(
-                                                            "Upload the successful bank transfer receipt now, or add it from the order confirmation page. The merchant must review it before your order is released.",
-                                                            "ارفع صورة إيصال التحويل المصرفي الناجح الآن، أو أضفها من صفحة تأكيد الطلب. يجب على التاجر مراجعتها قبل إتاحة الكود الرقمي.",
-                                                        )}
+                                                        Upload the successful bank transfer receipt now, or add it from the order confirmation page. The merchant must review it before your order is released.
                                                     </span>
                                                 </div>
                                             </div>
@@ -2918,12 +2635,7 @@ export function CheckoutPageView() {
                                                         setBankTransferProof(validationError ? null : file);
                                                         setBankTransferProofError(
                                                             validationError
-                                                                ? text(
-                                                                      validationError,
-                                                                      validationError === "Payment proof image cannot exceed 5 MB"
-                                                                          ? "يجب ألا يتجاوز حجم صورة إثبات الدفع 5 ميجابايت."
-                                                                          : "يُسمح فقط بصور إثبات الدفع بصيغة JPG أو PNG.",
-                                                                  )
+                                                                ? validationError
                                                                 : null,
                                                         );
                                                     }}
@@ -2932,13 +2644,13 @@ export function CheckoutPageView() {
                                                 <span>
                                                     {bankTransferProof
                                                         ? bankTransferProof.name
-                                                        : text("Choose receipt image", "اختر صورة الإيصال")}
+                                                        : "Choose receipt image"}
                                                 </span>
                                             </label>
                                             {bankTransferProofError && (
                                                 <p className="sf-payment-proof-upload__error">{bankTransferProofError}</p>
                                             )}
-                                            <small>{text("JPG or PNG, maximum 5 MB. Uploading before placing the order is optional.", "JPG أو PNG، بحد أقصى 5 ميجابايت. الرفع قبل تأكيد الطلب اختياري.")}</small>
+                                            <small>JPG or PNG, maximum 5 MB. Uploading before placing the order is optional.</small>
                                         </div>
                                     )}
 
@@ -2949,13 +2661,10 @@ export function CheckoutPageView() {
                     <div className="sf-checkout-block">
                         <div className="sf-checkout-block__heading">
                             <span>{noteStep}</span>
-                            {text("Order note", "ملاحظة الطلب")}
+                            Order note
                         </div>
                         <label>
-                            {text(
-                                "Notes for this order",
-                                "ملاحظات لهذا الطلب",
-                            )}
+                            Notes for this order
                             <textarea
                                 value={notes}
                                 onChange={(event) =>
@@ -2963,10 +2672,7 @@ export function CheckoutPageView() {
                                 }
                                 rows={4}
                                 maxLength={2000}
-                                placeholder={text(
-                                    "Optional instructions for this order",
-                                    "تعليمات اختيارية لهذا الطلب",
-                                )}
+                                placeholder="Optional instructions for this order"
                             />
                         </label>
                     </div>
@@ -3008,52 +2714,28 @@ export function CheckoutPageView() {
                         )}
                         {mode === "public"
                             ? submitting
-                                ? text(
-                                      "Creating order...",
-                                      "جارٍ إنشاء الطلب...",
-                                  )
+                                ? "Creating order..."
                                 : paymentMethod === "EzonePay"
-                                  ? text(
-                                        "Continue to banking payment",
-                                        "المتابعة إلى الدفع عبر الخدمات المصرفية",
-                                    )
-                                  : text(
-                                        "Place order",
-                                        "تأكيد الطلب",
-                                    )
-                            : text(
-                                  "Preview confirmation",
-                                  "معاينة التأكيد",
-                              )}
+                                  ? "Continue to banking payment"
+                                  : "Place order"
+                            : "Preview confirmation"}
                     </button>
 
                     <p className="sf-checkout-connection-note">
                         {paymentMethod === "BankTransfer"
                             ? containsDigitalProducts
-                                ? text(
-                                      "Transfer the product total only, then upload the successful receipt to this order. Digital delivery is released after merchant approval.",
-                                      "حوّل قيمة المنتجات فقط، ثم ارفع إيصال التحويل الناجح إلى هذا الطلب. يتم إتاحة المنتج الرقمي بعد اعتماد التاجر للدفع.",
-                                  )
-                                : text(
-                                      "Transfer the product total only, then upload the successful receipt for merchant approval. Delivery is paid in cash when the order arrives.",
-                                      "حوّل قيمة المنتجات فقط. تُدفع رسوم التوصيل نقدًا عند استلام الطلب.",
-                                  )
+                                ? "Transfer the product total only, then upload the successful receipt to this order. Digital delivery is released after merchant approval."
+                                : "Transfer the product total only, then upload the successful receipt for merchant approval. Delivery is paid in cash when the order arrives."
                             : paymentMethod === "EzonePay"
-                              ? text(
-                                    "You will be redirected to a secure card payment page for the products. Delivery remains payable in cash.",
-                                    "سيتم تحويلك إلى صفحة دفع آمنة بالبطاقة لدفع قيمة المنتجات. تبقى رسوم التوصيل مستحقة نقدًا.",
-                                )
-                              : text(
-                                    "The product total and delivery fee are paid in cash when the order arrives.",
-                                    "تُدفع قيمة المنتجات ورسوم التوصيل نقدًا عند استلام الطلب.",
-                                )}
+                              ? "You will be redirected to a secure card payment page for the products. Delivery remains payable in cash."
+                              : "The product total and delivery fee are paid in cash when the order arrives."}
                     </p>
                 </form>
 
                 <aside className="sf-order-summary sf-order-summary--desktop">
                     <div className="sf-order-summary__title">
                         <ShoppingBag size={18} />
-                        {text("Order summary", "ملخص الطلب")}
+                        Order summary
                     </div>
                     <div className="sf-order-items">
                         {cartItems.map((item) => {
@@ -3085,16 +2767,10 @@ export function CheckoutPageView() {
                                         </strong>
                                         {item.colorName ? (
                                             <small>
-                                                {text(
-                                                    `Color: ${item.colorName}`,
-                                                    `اللون: ${item.colorName}`,
-                                                )}
+                                                {`Color: ${item.colorName}`}
                                             </small>
                                         ) : null}
-                                        {text(
-                                            "Quantity",
-                                            "الكمية",
-                                        )}{" "}
+                                        Quantity{" "}
                                         {item.quantity}
                                     </span>
                                     <strong>
@@ -3111,7 +2787,7 @@ export function CheckoutPageView() {
                     </div>
                     <dl className="sf-order-summary__totals">
                         <div>
-                            <dt>{text("Subtotal", "المجموع الفرعي")}</dt>
+                            <dt>Subtotal</dt>
                             <dd>
                                 {formatStorefrontMoney(
                                     cartSubtotal,
@@ -3121,13 +2797,10 @@ export function CheckoutPageView() {
                         </div>
                         {hasPhysicalProducts && (
                             <div>
-                                <dt>{text("Delivery", "التوصيل")}</dt>
+                                <dt>Delivery</dt>
                                 <dd>
                                     {quoteLoading
-                                        ? text(
-                                              "Calculating...",
-                                              "جارٍ الاحتساب...",
-                                          )
+                                        ? "Calculating..."
                                         : deliveryEnabled
                                           ? shippingQuote
                                               ? formatStorefrontMoney(
@@ -3135,10 +2808,7 @@ export function CheckoutPageView() {
                                                     shippingQuote.currency ||
                                                         currency,
                                                 )
-                                              : text(
-                                                    "Select city and area",
-                                                    "اختر المدينة والمنطقة",
-                                                )
+                                              : "Select city and area"
                                           : formatStorefrontMoney(
                                                 0,
                                                 currency,
@@ -3147,7 +2817,7 @@ export function CheckoutPageView() {
                             </div>
                         )}
                         <div className="sf-order-summary__total">
-                            <dt>{text("Order total", "إجمالي الطلب")}</dt>
+                            <dt>Order total</dt>
                             <dd>
                                 {formatStorefrontMoney(
                                     checkoutTotal,
@@ -3165,43 +2835,22 @@ export function CheckoutPageView() {
                                 ? "sf-payment-breakdown--cash"
                                 : "sf-payment-breakdown--split"
                         }`}
-                        aria-label={text(
-                            "Payment breakdown",
-                            "تفاصيل الدفع",
-                        )}
+                        aria-label="Payment breakdown"
                     >
                         <div className="sf-payment-breakdown__heading">
                             <strong>
                                 {paymentMethod === "Cash"
-                                    ? text(
-                                          "Pay everything on delivery",
-                                          "ادفع كامل المبلغ عند الاستلام",
-                                      )
+                                    ? "Pay everything on delivery"
                                     : hasPhysicalProducts
-                                      ? text(
-                                            "Payment split",
-                                            "تقسيم الدفع",
-                                        )
-                                      : text(
-                                            "Digital payment",
-                                            "الدفع الرقمي",
-                                        )}
+                                      ? "Payment split"
+                                      : "Digital payment"}
                             </strong>
                             <span>
                                 {paymentMethod === "Cash"
-                                    ? text(
-                                          "Products and delivery are paid in cash to the courier.",
-                                          "تُدفع قيمة المنتجات والتوصيل نقدًا للمندوب.",
-                                      )
+                                    ? "Products and delivery are paid in cash to the courier."
                                     : hasPhysicalProducts
-                                      ? text(
-                                            "Pay for products now. Pay the delivery fee in cash when the order arrives.",
-                                            "ادفع قيمة المنتجات الآن، والتوصيل نقدًا عند الاستلام.",
-                                        )
-                                      : text(
-                                            "Pay for the digital products now. Your codes are delivered after payment is confirmed.",
-                                            "ادفع قيمة المنتجات الرقمية الآن. يتم تسليم الأكواد بعد تأكيد الدفع.",
-                                        )}
+                                      ? "Pay for products now. Pay the delivery fee in cash when the order arrives."
+                                      : "Pay for the digital products now. Your codes are delivered after payment is confirmed."}
                             </span>
                         </div>
 
@@ -3209,16 +2858,10 @@ export function CheckoutPageView() {
                             <div className="sf-payment-breakdown__row sf-payment-breakdown__row--primary">
                                 <span>
                                     <strong>
-                                        {text(
-                                            "Cash to courier",
-                                            "نقدًا للمندوب",
-                                        )}
+                                        Cash to courier
                                     </strong>
                                     <small>
-                                        {text(
-                                            "Products + delivery",
-                                            "المنتجات + التوصيل",
-                                        )}
+                                        Products + delivery
                                     </small>
                                 </span>
                                 <strong className="sf-payment-breakdown__amount">
@@ -3235,21 +2878,12 @@ export function CheckoutPageView() {
                                 <div className="sf-payment-breakdown__row sf-payment-breakdown__row--primary">
                                     <span>
                                         <strong>
-                                            {text(
-                                                "Products",
-                                                "المنتجات",
-                                            )}
+                                            Products
                                         </strong>
                                         <small>
                                             {paymentMethod === "EzonePay"
-                                                ? text(
-                                                      "Pay now by card",
-                                                      "الدفع الآن بالبطاقة",
-                                                  )
-                                                : text(
-                                                      "Pay now by bank transfer",
-                                                      "الدفع الآن عبر التحويل المصرفي",
-                                                  )}
+                                                ? "Pay now by card"
+                                                : "Pay now by bank transfer"}
                                         </small>
                                     </span>
                                     <strong className="sf-payment-breakdown__amount">
@@ -3265,16 +2899,10 @@ export function CheckoutPageView() {
                                     <div className="sf-payment-breakdown__row">
                                         <span>
                                             <strong>
-                                                {text(
-                                                    "Delivery",
-                                                    "التوصيل",
-                                                )}
+                                                Delivery
                                             </strong>
                                             <small>
-                                                {text(
-                                                    "Pay in cash on delivery",
-                                                    "الدفع نقدًا عند الاستلام",
-                                                )}
+                                                Pay in cash on delivery
                                             </small>
                                         </span>
                                         <strong className="sf-payment-breakdown__amount">
@@ -3303,11 +2931,7 @@ export function CheckoutSuccessView() {
         merchantPhone,
         mode,
         navigateTo,
-        locale,
     } = useStorefrontRuntime();
-
-    const text = (english: string, arabic: string) =>
-        locale === "ar" ? arabic : english;
 
     const searchParams =
         typeof window !== "undefined"
@@ -3448,10 +3072,7 @@ export function CheckoutSuccessView() {
                     timeoutId = window.setTimeout(checkPayment, attempts < 6 ? 3_000 : 10_000);
                 } else if (!terminal) {
                     setPaymentCheckError(
-                        text(
-                            "Payment confirmation is taking longer than expected. The merchant can reconcile it from the dashboard.",
-                            "يستغرق تأكيد الدفع وقتًا أطول من المتوقع. يمكن للتاجر مطابقته من لوحة التحكم.",
-                        ),
+                        "Payment confirmation is taking longer than expected. The merchant can reconcile it from the dashboard.",
                     );
                 }
             } catch (exception) {
@@ -3463,10 +3084,7 @@ export function CheckoutSuccessView() {
                     setPaymentCheckError(
                         exception instanceof Error
                             ? exception.message
-                            : text(
-                                  "Payment status could not be checked.",
-                                  "تعذر التحقق من حالة الدفع.",
-                              ),
+                            : "Payment status could not be checked.",
                     );
                 }
             } finally {
@@ -3618,12 +3236,7 @@ export function CheckoutSuccessView() {
         const validationError = paymentProofFileError(postOrderPaymentProof);
         if (validationError) {
             setPostOrderPaymentProofError(
-                text(
-                    validationError,
-                    validationError === "Payment proof image cannot exceed 5 MB"
-                        ? "يجب ألا يتجاوز حجم صورة إثبات الدفع 5 ميجابايت."
-                        : "يُسمح فقط بصور إثبات الدفع بصيغة JPG أو PNG.",
-                ),
+                validationError,
             );
             return;
         }
@@ -3652,19 +3265,13 @@ export function CheckoutSuccessView() {
             setOrder(updatedOrder);
             setPostOrderPaymentProof(null);
             setPaymentProofUploadNotice(
-                text(
-                    "Payment proof uploaded. The merchant can now review the transfer. This page will update automatically after approval.",
-                    "تم رفع إثبات الدفع. يمكن للتاجر الآن مراجعة التحويل، وستتحدث هذه الصفحة تلقائيًا بعد الموافقة.",
-                ),
+                "Payment proof uploaded. The merchant can now review the transfer. This page will update automatically after approval.",
             );
         } catch (exception) {
             setPostOrderPaymentProofError(
                 exception instanceof Error
                     ? exception.message
-                    : text(
-                          "The payment proof could not be uploaded.",
-                          "تعذر رفع إثبات الدفع.",
-                      ),
+                    : "The payment proof could not be uploaded.",
             );
         } finally {
             setUploadingPaymentProof(false);
@@ -3679,10 +3286,7 @@ export function CheckoutSuccessView() {
             await requestPublicDigitalDeliveryOtp(merchantSlug, validOrder.id, orderAccessToken);
             setDigitalVerificationSent(true);
         } catch (exception) {
-            setDigitalVerificationError(exception instanceof Error ? exception.message : text(
-                "We could not send a verification code.",
-                "تعذر إرسال رمز التحقق.",
-            ));
+            setDigitalVerificationError(exception instanceof Error ? exception.message : "We could not send a verification code.");
         } finally {
             setDigitalVerificationBusy(false);
         }
@@ -3703,10 +3307,7 @@ export function CheckoutSuccessView() {
             setDigitalDeliveries(access.digitalDeliveries);
             setDigitalVerificationCode("");
         } catch (exception) {
-            setDigitalVerificationError(exception instanceof Error ? exception.message : text(
-                "The verification code could not be confirmed.",
-                "تعذر تأكيد رمز التحقق.",
-            ));
+            setDigitalVerificationError(exception instanceof Error ? exception.message : "The verification code could not be confirmed.");
         } finally {
             setDigitalVerificationBusy(false);
         }
@@ -3727,14 +3328,11 @@ export function CheckoutSuccessView() {
                     </div>
                     <p className="sf-eyebrow">
                         <span />
-                        {text("Loading order", "جاري تحميل الطلب")}
+                        Loading order
                     </p>
-                    <h1>{text("Opening your receipt...", "جاري فتح الإيصال...")}</h1>
+                    <h1>Opening your receipt...</h1>
                     <p>
-                        {text(
-                            "Your secure order link is being verified.",
-                            "يتم التحقق من رابط الطلب الآمن.",
-                        )}
+                        Your secure order link is being verified.
                     </p>
                 </div>
             </main>
@@ -3750,21 +3348,18 @@ export function CheckoutSuccessView() {
                     </div>
                     <p className="sf-eyebrow">
                         <span />
-                        {text("Order unavailable", "الطلب غير متاح")}
+                        Order unavailable
                     </p>
-                    <h1>{text("No recent order was found.", "لم يتم العثور على طلب حديث.")}</h1>
+                    <h1>No recent order was found.</h1>
                     <p>
-                        {text(
-                            "Return to the store and place an order from your cart.",
-                            "ارجع إلى المتجر وأنشئ طلبًا من سلة التسوق.",
-                        )}
+                        Return to the store and place an order from your cart.
                     </p>
                     <button
                         type="button"
                         className="sf-button sf-button--primary"
                         onClick={() => navigateTo("/products")}
                     >
-                        {text("Browse products", "تصفح المنتجات")}
+                        Browse products
                         <ArrowRight size={16} />
                     </button>
                 </div>
@@ -3777,15 +3372,12 @@ export function CheckoutSuccessView() {
     function sendOrderToWhatsApp(orderToSend: PublicOrder) {
         if (!whatsappPhone) {
             window.alert(
-                text(
-                    "The merchant WhatsApp number is not configured.",
-                    "رقم واتساب الخاص بالتاجر غير مُعد.",
-                ),
+                "The merchant WhatsApp number is not configured.",
             );
             return;
         }
 
-        const message = arabicWhatsAppOrderMessage(orderToSend);
+        const message = whatsAppOrderMessage(orderToSend);
         const whatsappUrl = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(message)}`;
         const opened = window.open(
             whatsappUrl,
@@ -3827,83 +3419,39 @@ export function CheckoutSuccessView() {
 
         const confirmationText = bankTransferOrder
             ? paymentPaid
-                ? text(
-                      hasDigitalItems && !hasPhysicalItems
+                ? hasDigitalItems && !hasPhysicalItems
                           ? "Your bank transfer was approved. Your digital codes are ready below."
                           : hasDigitalItems
                             ? "Your bank transfer was approved. Your digital codes are ready and the physical items will continue through delivery."
-                            : "Your bank transfer was approved and the order can now be prepared.",
-                      hasDigitalItems && !hasPhysicalItems
-                          ? "تم اعتماد التحويل المصرفي. أكوادك الرقمية جاهزة أدناه."
-                          : hasDigitalItems
-                            ? "تم اعتماد التحويل المصرفي. أكوادك الرقمية جاهزة، وستستمر المنتجات المادية في مسار التوصيل."
-                            : "تم اعتماد التحويل المصرفي ويمكن الآن تجهيز الطلب.",
-                  )
+                            : "Your bank transfer was approved and the order can now be prepared."
                 : hasDigitalItems
                   ? validOrder.paymentProofSubmitted
-                      ? text(
-                            "Your payment receipt was submitted and is waiting for merchant approval. Keep this page open or revisit your secure order link; your code will appear here after approval.",
-                            "تم إرسال إيصال الدفع وهو بانتظار موافقة التاجر. أبقِ هذه الصفحة مفتوحة أو عد إلى رابط الطلب الآمن، وسيظهر الكود هنا بعد الموافقة.",
-                        )
-                      : text(
-                            "Your order was created. Upload the successful bank transfer receipt below so the merchant can approve the payment and release your digital code.",
-                            "تم إنشاء طلبك. ارفع إيصال التحويل المصرفي الناجح أدناه حتى يتمكن التاجر من اعتماد الدفع وإتاحة الكود الرقمي.",
-                        )
-                  : text(
-                        "Transfer the product total only. The merchant will verify the transfer before preparing the order. Delivery is paid separately in cash when the order arrives.",
-                        "حوّل قيمة المنتجات فقط. سيتحقق التاجر من التحويل قبل تجهيز الطلب. تُدفع رسوم التوصيل بشكل منفصل نقدًا عند الاستلام.",
-                    )
+                      ? "Your payment receipt was submitted and is waiting for merchant approval. Keep this page open or revisit your secure order link; your code will appear here after approval."
+                      : "Your order was created. Upload the successful bank transfer receipt below so the merchant can approve the payment and release your digital code."
+                  : "Transfer the product total only. The merchant will verify the transfer before preparing the order. Delivery is paid separately in cash when the order arrives."
             : ezonePayOrder
               ? paymentPaid
-                  ? text(
-                        hasDigitalItems && !hasPhysicalItems
+                  ? hasDigitalItems && !hasPhysicalItems
                             ? "Your card payment was confirmed. Your digital order is complete."
                             : hasDigitalItems
                               ? "Your card payment was confirmed. Your digital products are ready and the physical items will continue through delivery."
-                              : "Your card payment was confirmed. The delivery fee remains payable in cash when the order arrives.",
-                        hasDigitalItems && !hasPhysicalItems
-                            ? "تم تأكيد الدفع بالبطاقة واكتمل طلبك الرقمي."
-                            : hasDigitalItems
-                              ? "تم تأكيد الدفع بالبطاقة. منتجاتك الرقمية جاهزة، وستستمر المنتجات المادية في مسار التوصيل."
-                              : "تم تأكيد دفع قيمة المنتجات بالبطاقة. تبقى رسوم التوصيل مستحقة نقدًا عند استلام الطلب.",
-                    )
+                              : "Your card payment was confirmed. The delivery fee remains payable in cash when the order arrives."
                   : paymentFailed
-                    ? text(
-                          "The card payment was not completed. This order will not be prepared unless the payment is resolved.",
-                          "لم يكتمل الدفع بالبطاقة. لن يتم تجهيز الطلب ما لم تتم معالجة الدفع.",
-                      )
-                    : text(
-                          hasDigitalItems && !hasPhysicalItems
+                    ? "The card payment was not completed. This order will not be prepared unless the payment is resolved."
+                    : hasDigitalItems && !hasPhysicalItems
                               ? "We are confirming your card payment. Your secure digital delivery is already prepared below and the codes will unlock after confirmation."
-                              : "We are confirming your card payment. Do not pay again while this check is in progress. Delivery will be paid in cash.",
-                          hasDigitalItems && !hasPhysicalItems
-                              ? "جارٍ تأكيد الدفع بالبطاقة. قسم التسليم الرقمي جاهز أدناه، وستصبح الأكواد قابلة للإظهار بعد التأكيد."
-                              : "جارٍ تأكيد دفع قيمة المنتجات بالبطاقة. لا تدفع مرة أخرى أثناء التحقق. ستُدفع رسوم التوصيل نقدًا.",
-                      )
-              : text(
-                    "Your order was created. The product total and delivery fee are payable in cash when the order arrives.",
-                    "تم إنشاء طلبك. تُدفع قيمة المنتجات ورسوم التوصيل نقدًا عند استلام الطلب.",
-                );
+                              : "We are confirming your card payment. Do not pay again while this check is in progress. Delivery will be paid in cash."
+              : "Your order was created. The product total and delivery fee are payable in cash when the order arrives.";
 
         const successTitle = ezonePayOrder && !paymentPaid
-            ? text("Confirming your payment", "جارٍ تأكيد الدفع")
+            ? "Confirming your payment"
             : paymentFailed
-              ? text("Payment needs attention", "الدفع يحتاج إلى مراجعة")
+              ? "Payment needs attention"
               : hasDigitalItems && !hasPhysicalItems && paymentPaid
-                ? text("Your order is complete", "اكتمل طلبك")
-                : text("Thank you for your order", "شكرًا لطلبك");
+                ? "Your order is complete"
+                : "Thank you for your order";
 
-        const paymentStatusLabel = locale === "ar"
-            ? validOrder.paymentStatus === "AwaitingReview"
-                ? "بانتظار المراجعة"
-                : validOrder.paymentStatus === "Paid"
-                  ? "مدفوع"
-                  : validOrder.paymentStatus === "Failed"
-                    ? "فشل"
-                    : validOrder.paymentStatus === "Cancelled"
-                      ? "ملغي"
-                      : "قيد الانتظار"
-            : validOrder.paymentStatus;
+        const paymentStatusLabel = validOrder.paymentStatus;
 
         return (
             <main className="sf-success-page">
@@ -3929,7 +3477,7 @@ export function CheckoutSuccessView() {
                         <div className="sf-success-hero__copy">
                             <p className="sf-eyebrow">
                                 <span />
-                                {text("Order received", "تم استلام الطلب")}
+                                Order received
                             </p>
                             <h1>{successTitle}</h1>
                             <p>{confirmationText}</p>
@@ -3949,24 +3497,24 @@ export function CheckoutSuccessView() {
                         >
                             <ShieldCheck size={15} />
                             {paymentPaid
-                                ? text("Payment confirmed", "تم تأكيد الدفع")
+                                ? "Payment confirmed"
                                 : paymentFailed
-                                  ? text("Payment failed", "فشل الدفع")
+                                  ? "Payment failed"
                                   : bankTransferOrder
                                     ? validOrder.paymentProofSubmitted
-                                        ? text("Awaiting merchant approval", "بانتظار موافقة التاجر")
-                                        : text("Payment proof required", "إثبات الدفع مطلوب")
-                                    : text("Payment is being confirmed", "جارٍ تأكيد الدفع")}
+                                        ? "Awaiting merchant approval"
+                                        : "Payment proof required"
+                                    : "Payment is being confirmed"}
                         </span>
                         <span className="sf-success-order-number">
-                            {text("Order", "الطلب")} #{validOrder.id}
+                            Order #{validOrder.id}
                         </span>
                     </div>
 
                     {checkingPayment && ezonePayOrder && !paymentPaid && (
                         <div className="sf-success-progress">
                             <LoaderCircle className="sf-spin" size={16} />
-                            <span>{text("Checking card payment...", "جارٍ التحقق من الدفع بالبطاقة...")}</span>
+                            <span>Checking card payment...</span>
                         </div>
                     )}
                     {paymentCheckError && (
@@ -3975,34 +3523,34 @@ export function CheckoutSuccessView() {
                         </div>
                     )}
 
-                    <section className="sf-success-summary" aria-label={text("Order summary", "ملخص الطلب")}>
+                    <section className="sf-success-summary" aria-label="Order summary">
                         <div className="sf-success-summary__heading">
                             <div>
-                                <span>{text("Order summary", "ملخص الطلب")}</span>
-                                <strong>{text("Keep your order reference for support.", "احتفظ بمرجع الطلب عند التواصل مع الدعم.")}</strong>
+                                <span>Order summary</span>
+                                <strong>Keep your order reference for support.</strong>
                             </div>
                             <span className="sf-success-payment-state">{paymentStatusLabel}</span>
                         </div>
                         <div className="sf-success-summary__grid">
                             <div className="sf-success-metric">
-                                <span>{text("Products total", "قيمة المنتجات")}</span>
+                                <span>Products total</span>
                                 <strong><bdi dir="ltr">{formatStorefrontMoney(validOrder.subtotal, validOrder.currency)}</bdi></strong>
                             </div>
                             <div className="sf-success-metric">
-                                <span>{text("Delivery", "التوصيل")}</span>
+                                <span>Delivery</span>
                                 <strong>
                                     {validOrder.shippingAmount > 0 ? (
                                         <bdi dir="ltr">{formatStorefrontMoney(validOrder.shippingAmount, validOrder.currency)}</bdi>
                                     ) : (
-                                        text("No delivery fee", "لا توجد رسوم توصيل")
+                                        "No delivery fee"
                                     )}
                                 </strong>
                                 {validOrder.cashDueOnDelivery > 0 && (
-                                    <small>{text("Cash on delivery", "الدفع نقدًا عند الاستلام")}</small>
+                                    <small>Cash on delivery</small>
                                 )}
                             </div>
                             <div className="sf-success-metric sf-success-metric--total">
-                                <span>{text("Order total", "إجمالي الطلب")}</span>
+                                <span>Order total</span>
                                 <strong><bdi dir="ltr">{formatStorefrontMoney(validOrder.totalAmount, validOrder.currency)}</bdi></strong>
                             </div>
                         </div>
@@ -4013,17 +3561,11 @@ export function CheckoutSuccessView() {
                             <div className="sf-post-order-proof__heading">
                                 <ImageUp size={19} />
                                 <div>
-                                    <strong>{text("Bank transfer payment proof", "إثبات دفع التحويل المصرفي")}</strong>
+                                    <strong>Bank transfer payment proof</strong>
                                     <p>
                                         {validOrder.paymentProofSubmitted
-                                            ? text(
-                                                  "Your payment proof was submitted. The merchant will verify the transfer before releasing your order. This page refreshes automatically after approval.",
-                                                  "تم إرسال إثبات الدفع. سيتحقق التاجر من التحويل قبل إتاحة الكود، وستتحدث هذه الصفحة تلقائيًا بعد الموافقة.",
-                                              )
-                                            : text(
-                                                  "Upload an image showing the successful transfer. The merchant cannot approve this bank-transfer order until a payment proof is attached.",
-                                                  "ارفع صورة توضح نجاح التحويل. لا يمكن للتاجر اعتماد طلب رقمي مدفوع بتحويل مصرفي قبل إرفاق إثبات الدفع.",
-                                              )}
+                                            ? "Your payment proof was submitted. The merchant will verify the transfer before releasing your order. This page refreshes automatically after approval."
+                                            : "Upload an image showing the successful transfer. The merchant cannot approve this bank-transfer order until a payment proof is attached."}
                                     </p>
                                 </div>
                             </div>
@@ -4031,7 +3573,7 @@ export function CheckoutSuccessView() {
                             {validOrder.paymentProofSubmitted ? (
                                 <div className="sf-post-order-proof__submitted">
                                     <CheckCircle2 size={17} />
-                                    <span>{text("Payment proof submitted, awaiting merchant approval", "تم إرسال إثبات الدفع، بانتظار موافقة التاجر")}</span>
+                                    <span>Payment proof submitted, awaiting merchant approval</span>
                                 </div>
                             ) : (
                                 <div className="sf-post-order-proof__form">
@@ -4046,12 +3588,7 @@ export function CheckoutSuccessView() {
                                                 setPostOrderPaymentProof(validationError ? null : file);
                                                 setPostOrderPaymentProofError(
                                                     validationError
-                                                        ? text(
-                                                              validationError,
-                                                              validationError === "Payment proof image cannot exceed 5 MB"
-                                                                  ? "يجب ألا يتجاوز حجم صورة إثبات الدفع 5 ميجابايت."
-                                                                  : "يُسمح فقط بصور إثبات الدفع بصيغة JPG أو PNG.",
-                                                          )
+                                                        ? validationError
                                                         : null,
                                                 );
                                             }}
@@ -4060,7 +3597,7 @@ export function CheckoutSuccessView() {
                                         <span>
                                             {postOrderPaymentProof
                                                 ? postOrderPaymentProof.name
-                                                : text("Choose receipt image", "اختر صورة الإيصال")}
+                                                : "Choose receipt image"}
                                         </span>
                                     </label>
                                     <button
@@ -4075,22 +3612,19 @@ export function CheckoutSuccessView() {
                                             <ImageUp size={16} />
                                         )}
                                         {uploadingPaymentProof
-                                            ? text("Uploading...", "جارٍ الرفع...")
-                                            : text("Upload payment proof", "رفع إثبات الدفع")}
+                                            ? "Uploading..."
+                                            : "Upload payment proof"}
                                     </button>
-                                    <small>{text("JPG or PNG, maximum 5 MB", "JPG أو PNG، بحد أقصى 5 ميجابايت")}</small>
+                                    <small>JPG or PNG, maximum 5 MB</small>
                                 </div>
                             )}
 
                             {orderAccessToken && (
                                 <div className="sf-post-order-proof__secure-link">
                                     <div>
-                                        <strong>{text("Keep your secure order link", "احتفظ برابط طلبك الآمن")}</strong>
+                                        <strong>Keep your secure order link</strong>
                                         <span>
-                                            {text(
-                                                "You can reopen this link later. After the merchant approves the transfer, your digital code will be available here.",
-                                                "يمكنك فتح هذا الرابط لاحقًا. بعد اعتماد التاجر للتحويل، سيصبح الكود الرقمي متاحًا هنا.",
-                                            )}
+                                            You can reopen this link later. After the merchant approves the transfer, your digital code will be available here.
                                         </span>
                                     </div>
                                     <button
@@ -4099,8 +3633,8 @@ export function CheckoutSuccessView() {
                                     >
                                         <Copy size={15} />
                                         {secureOrderLinkCopied
-                                            ? text("Link copied", "تم نسخ الرابط")
-                                            : text("Copy secure link", "نسخ الرابط الآمن")}
+                                            ? "Link copied"
+                                            : "Copy secure link"}
                                     </button>
                                 </div>
                             )}
@@ -4119,28 +3653,19 @@ export function CheckoutSuccessView() {
                             <div className="sf-digital-delivery__heading">
                                 <LockKeyhole size={19} />
                                 <div>
-                                    <strong>{text("Secure digital delivery", "تسليم رقمي آمن")}</strong>
+                                    <strong>Secure digital delivery</strong>
                                     <p>
                                         {paymentPaid
-                                            ? text(
-                                                  "Your codes are ready. Codes stay hidden until you choose to reveal them.",
-                                                  "أكوادك جاهزة. تبقى الأكواد مخفية حتى تختار إظهارها.",
-                                              )
-                                            : text(
-                                                  "This section is ready now. Your codes will become available after payment confirmation.",
-                                                  "هذا القسم جاهز الآن. ستصبح الأكواد متاحة بعد تأكيد الدفع.",
-                                              )}
+                                            ? "Your codes are ready. Codes stay hidden until you choose to reveal them."
+                                            : "This section is ready now. Your codes will become available after payment confirmation."}
                                     </p>
                                 </div>
                             </div>
 
                             {paymentPaid && digitalDeliveries.length === 0 && (
                                 <div className="sf-digital-verification">
-                                    <strong>{text("Verify your email to reveal your codes", "تحقق من بريدك الإلكتروني لإظهار الأكواد")}</strong>
-                                    <p>{text(
-                                        "We will send a one-time code to the email address used for this order. The code is never shown in the email link.",
-                                        "سنرسل رمزًا لمرة واحدة إلى البريد الإلكتروني المستخدم في هذا الطلب. لا يظهر الكود في رابط البريد الإلكتروني.",
-                                    )}</p>
+                                    <strong>Verify your email to reveal your codes</strong>
+                                    <p>We will send a one-time code to the email address used for this order. The code is never shown in the email link.</p>
                                     {!digitalVerificationSent ? (
                                         <button
                                             type="button"
@@ -4149,19 +3674,19 @@ export function CheckoutSuccessView() {
                                             onClick={() => void requestDigitalDeliveryVerification()}
                                         >
                                             {digitalVerificationBusy ? <LoaderCircle size={16} className="sf-spin" /> : <ShieldCheck size={16} />}
-                                            {text("Email me a verification code", "أرسل رمز التحقق إلى بريدي")}
+                                            Email me a verification code
                                         </button>
                                     ) : (
                                         <>
                                             <label>
-                                                <span>{text("Six-digit verification code", "رمز التحقق المكوّن من ستة أرقام")}</span>
+                                                <span>Six-digit verification code</span>
                                                 <input
                                                     inputMode="numeric"
                                                     autoComplete="one-time-code"
                                                     maxLength={6}
                                                     value={digitalVerificationCode}
                                                     onChange={(event) => setDigitalVerificationCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                                                    placeholder={text("Enter code", "أدخل الرمز")}
+                                                    placeholder="Enter code"
                                                 />
                                             </label>
                                             <button
@@ -4171,7 +3696,7 @@ export function CheckoutSuccessView() {
                                                 onClick={() => void verifyDigitalDeliveryVerification()}
                                             >
                                                 {digitalVerificationBusy ? <LoaderCircle size={16} className="sf-spin" /> : <LockKeyhole size={16} />}
-                                                {text("Verify and reveal codes", "تحقق وأظهر الأكواد")}
+                                                Verify and reveal codes
                                             </button>
                                             <button
                                                 type="button"
@@ -4179,7 +3704,7 @@ export function CheckoutSuccessView() {
                                                 disabled={digitalVerificationBusy}
                                                 onClick={() => void requestDigitalDeliveryVerification()}
                                             >
-                                                {text("Send another code", "إرسال رمز آخر")}
+                                                Send another code
                                             </button>
                                         </>
                                     )}
@@ -4198,18 +3723,15 @@ export function CheckoutSuccessView() {
                                                 <div>
                                                     <h3>{item.productName}</h3>
                                                     <span>
-                                                        {text(
-                                                            `${item.quantity} ${item.quantity === 1 ? "code" : "codes"}`,
-                                                            `${item.quantity} ${item.quantity === 1 ? "كود" : "أكواد"}`,
-                                                        )}
+                                                        {`${item.quantity} ${item.quantity === 1 ? "code" : "codes"}`}
                                                     </span>
                                                 </div>
                                                 <span className={paymentPaid ? "is-ready" : "is-waiting"}>
                                                     {paymentPaid
                                                         ? delivery?.codes?.length
-                                                            ? text("Ready", "جاهز")
-                                                            : text("Preparing", "جارٍ التجهيز")
-                                                        : text("Waiting for payment", "بانتظار الدفع")}
+                                                            ? "Ready"
+                                                            : "Preparing"
+                                                        : "Waiting for payment"}
                                                 </span>
                                             </div>
 
@@ -4229,19 +3751,19 @@ export function CheckoutSuccessView() {
                                                                     revealed ? (
                                                                         <code dir="ltr">{code}</code>
                                                                     ) : (
-                                                                        <span aria-label={text("Code hidden", "الكود مخفي")}>••••••••••••••••</span>
+                                                                        <span aria-label="Code hidden">••••••••••••••••</span>
                                                                     )
                                                                 ) : (
                                                                     <span className="sf-digital-code__loading">
                                                                         {paymentPaid ? (
                                                                             <>
                                                                                 <LoaderCircle className="sf-spin" size={14} />
-                                                                                {text("Preparing code...", "جارٍ تجهيز الكود...")}
+                                                                                Preparing code...
                                                                             </>
                                                                         ) : (
                                                                             <>
                                                                                 <LockKeyhole size={14} />
-                                                                                {text("Available after payment confirmation", "سيكون متاحًا بعد تأكيد الدفع")}
+                                                                                Available after payment confirmation
                                                                             </>
                                                                         )}
                                                                     </span>
@@ -4261,8 +3783,8 @@ export function CheckoutSuccessView() {
                                                                     >
                                                                         {revealed ? <EyeOff size={15} /> : <Eye size={15} />}
                                                                         {revealed
-                                                                            ? text("Hide code", "إخفاء الكود")
-                                                                            : text("Show code", "إظهار الكود")}
+                                                                            ? "Hide code"
+                                                                            : "Show code"}
                                                                     </button>
                                                                     {revealed && (
                                                                         <button
@@ -4276,8 +3798,8 @@ export function CheckoutSuccessView() {
                                                                         >
                                                                             <Copy size={15} />
                                                                             {copiedDigitalCode === code
-                                                                                ? text("Copied", "تم النسخ")
-                                                                                : text("Copy", "نسخ")}
+                                                                                ? "Copied"
+                                                                                : "Copy"}
                                                                         </button>
                                                                     )}
                                                                 </div>
@@ -4289,7 +3811,7 @@ export function CheckoutSuccessView() {
 
                                             {instructions && (
                                                 <div className="sf-digital-delivery__instructions">
-                                                    <strong>{text("Redemption instructions", "تعليمات الاستخدام")}</strong>
+                                                    <strong>Redemption instructions</strong>
                                                     <p>{instructions}</p>
                                                 </div>
                                             )}
@@ -4309,8 +3831,8 @@ export function CheckoutSuccessView() {
                             >
                                 <Copy size={16} />
                                 {secureOrderLinkCopied
-                                    ? text("Secure link copied", "تم نسخ الرابط الآمن")
-                                    : text("Copy secure order link", "نسخ رابط الطلب الآمن")}
+                                    ? "Secure link copied"
+                                    : "Copy secure order link"}
                             </button>
                         )}
                         <button
@@ -4318,7 +3840,7 @@ export function CheckoutSuccessView() {
                             className="sf-button sf-button--primary"
                             onClick={() => navigateTo("/products")}
                         >
-                            {text("Continue shopping", "متابعة التسوق")}
+                            Continue shopping
                             <ArrowRight size={16} />
                         </button>
                         <button
@@ -4353,23 +3875,19 @@ export function CheckoutSuccessView() {
                                         destinationAddress: validOrder.destinationAddress,
                                         notes: validOrder.notes,
                                     },
-                                    locale,
                                 );
 
                                 if (!opened) {
                                     window.alert(
-                                        text(
-                                            "Allow pop-ups to print or save the receipt.",
-                                            "اسمح بالنوافذ المنبثقة لطباعة الإيصال أو حفظه.",
-                                        ),
+                                        "Allow pop-ups to print or save the receipt.",
                                     );
                                 }
                             }}
                         >
                             <Printer size={16} />
                             {paymentPaid
-                                ? text("Download paid receipt", "تنزيل إيصال الدفع")
-                                : text("Download / print receipt", "تنزيل / طباعة الإيصال")}
+                                ? "Download paid receipt"
+                                : "Download / print receipt"}
                         </button>
                         <button
                             type="button"
@@ -4377,26 +3895,17 @@ export function CheckoutSuccessView() {
                             onClick={() => sendOrderToWhatsApp(validOrder)}
                             title={
                                 whatsappPhone
-                                    ? text(
-                                          "Open WhatsApp with the order details ready to send.",
-                                          "افتح واتساب مع تفاصيل الطلب جاهزة للإرسال.",
-                                      )
-                                    : text(
-                                          "Add the merchant phone number to the storefront contact settings first.",
-                                          "أضف رقم هاتف التاجر إلى إعدادات تواصل المتجر أولًا.",
-                                      )
+                                    ? "Open WhatsApp with the order details ready to send."
+                                    : "Add the merchant phone number to the storefront contact settings first."
                             }
                         >
                             <MessageCircle size={17} />
-                            {text("Send via WhatsApp", "إرسال عبر واتساب")}
+                            Send via WhatsApp
                         </button>
                     </div>
                     {whatsappPhone && (
                         <p className="sf-whatsapp-target">
-                            {text(
-                                `WhatsApp recipient: +${whatsappPhone}`,
-                                `سيتم الإرسال إلى رقم واتساب: +${whatsappPhone}`,
-                            )}
+                            {`WhatsApp recipient: +${whatsappPhone}`}
                         </p>
                     )}
                 </div>

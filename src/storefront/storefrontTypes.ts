@@ -33,7 +33,6 @@ export interface StorefrontRuntimeValue {
     merchantSlug: string;
     merchantPhone: string;
     mode: StorefrontMode;
-    locale: "ar" | "en";
     overlayRoot: HTMLElement | null;
     products: StorefrontProduct[];
     currency: string;

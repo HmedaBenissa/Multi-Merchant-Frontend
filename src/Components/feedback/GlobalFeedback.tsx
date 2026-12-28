@@ -25,13 +25,10 @@ interface Toast extends Required<FeedbackMessage> {
 const EVENT_NAME = "platform:feedback";
 
 function fallbackMessage(kind: FeedbackKind): string {
-    const arabic = document.documentElement.lang === "ar";
     if (kind === "error") {
-        return arabic
-            ? "تعذر إكمال العملية. يرجى المحاولة مرة أخرى."
-            : "We could not complete that action. Please try again.";
+        return "We could not complete that action. Please try again.";
     }
-    return arabic ? "تمت العملية بنجاح." : "Done successfully.";
+    return "Done successfully.";
 }
 
 export function showFeedback(message: FeedbackMessage): void {
@@ -73,10 +70,9 @@ export default function GlobalFeedback() {
         // publish a precise safe message; unknown failures get a generic one.
         function onUnhandledRejection(event: PromiseRejectionEvent) {
             event.preventDefault();
-            const arabic = document.documentElement.lang === "ar";
             showFeedback({
                 kind: "error",
-                title: arabic ? "تعذر إكمال العملية" : "Could not complete action",
+                title: "Could not complete action",
                 message: fallbackMessage("error"),
             });
         }

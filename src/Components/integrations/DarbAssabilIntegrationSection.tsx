@@ -33,9 +33,6 @@ import {
     useMerchant,
 } from "../../Context/MerchantContext";
 import {
-    useI18n,
-} from "../../i18n/I18nProvider";
-import {
     ApiError,
 } from "../../services/apiClient";
 import {
@@ -68,13 +65,12 @@ interface DarbAssabilErrorBody {
 
 function friendlyDarbAssabilError(
     exception: unknown,
-    t: (value: string) => string,
     fallback: string,
 ): string {
     if (!(exception instanceof ApiError)) {
         return exception instanceof Error
-            ? t(exception.message)
-            : t(fallback);
+            ? exception.message
+            : fallback;
     }
 
     const body = exception.responseBody as
@@ -88,21 +84,15 @@ function friendlyDarbAssabilError(
         (remoteMessage.includes("pickup details") &&
             remoteMessage.includes("required"))
     ) {
-        return t(
-            "Complete the pickup details in your Darb Assabil account before loading service rates.",
-        );
+        return "Complete the pickup details in your Darb Assabil account before loading service rates.";
     }
 
     if (code === "DARB_ASSABIL_CREDENTIALS_REJECTED") {
-        return t(
-            "The API key or account ID was not accepted. Check the credentials and try again.",
-        );
+        return "The API key or account ID was not accepted. Check the credentials and try again.";
     }
 
     if (code === "DARB_ASSABIL_RATE_LIMITED") {
-        return t(
-            "Darb Assabil is receiving too many requests. Please try again shortly.",
-        );
+        return "Darb Assabil is receiving too many requests. Please try again shortly.";
     }
 
     if (
@@ -110,18 +100,14 @@ function friendlyDarbAssabilError(
         code === "DARB_ASSABIL_REQUEST_FAILED" ||
         exception.status >= 500
     ) {
-        return t(
-            "Darb Assabil is temporarily unavailable. Please try again.",
-        );
+        return "Darb Assabil is temporarily unavailable. Please try again.";
     }
 
     if (exception.status === 0) {
-        return t(
-            "The platform could not reach the backend. Check the connection and try again.",
-        );
+        return "The platform could not reach the backend. Check the connection and try again.";
     }
 
-    return t(fallback);
+    return fallback;
 }
 
 interface SettingsDraft {
@@ -199,14 +185,13 @@ function normalizedServiceAttributes(
 
 function serviceAttributeLabel(
     attribute: string,
-    t: (value: string) => string,
 ): string {
     return {
-        normal: t("Standard delivery"),
-        express: t("Express delivery"),
-        deposit: t("Cash collection"),
-        male: t("Male courier"),
-        female: t("Female courier"),
+        normal: "Standard delivery",
+        express: "Express delivery",
+        deposit: "Cash collection",
+        male: "Male courier",
+        female: "Female courier",
     }[attribute] ?? attribute;
 }
 
@@ -250,13 +235,12 @@ function servicePriceLabel(
 
 function serviceRateLabel(
     service: DarbAssabilServiceRateOption,
-    t: (value: string) => string,
 ): string {
     const title =
-        normalizedText(service.title) || t("Darb Assabil service");
+        normalizedText(service.title) || "Darb Assabil service";
     const attributes = normalizedServiceAttributes(service)
         .map((attribute) =>
-            serviceAttributeLabel(attribute, t),
+            serviceAttributeLabel(attribute),
         );
     const price = servicePriceLabel(service);
 
@@ -305,7 +289,6 @@ function safeText(
 export default function DarbAssabilIntegrationSection() {
     const { getToken } = useAuth();
     const { activeMerchant } = useMerchant();
-    const { locale, t } = useI18n();
     const { refreshStatuses } = useIntegrationStatuses();
 
     const merchantId = activeMerchant?.id;
@@ -348,25 +331,23 @@ export default function DarbAssabilIntegrationSection() {
     const formatDate = useCallback(
         (value: string | null): string => {
             if (!value) {
-                return t("Not yet");
+                return "Not yet";
             }
 
             const date = new Date(value);
             if (Number.isNaN(date.getTime())) {
-                return t("Not yet");
+                return "Not yet";
             }
 
             return new Intl.DateTimeFormat(
-                locale === "ar"
-                    ? "ar-LY-u-nu-latn"
-                    : "en-US",
+                "en-US",
                 {
                     dateStyle: "medium",
                     timeStyle: "short",
                 },
             ).format(date);
         },
-        [locale, t],
+        [],
     );
 
     const loadConnection = useCallback(async () => {
@@ -442,7 +423,6 @@ export default function DarbAssabilIntegrationSection() {
                 setError(
                     friendlyDarbAssabilError(
                         exception,
-                        t,
                         "Could not load the Darb Assabil connection.",
                     ),
                 );
@@ -452,7 +432,7 @@ export default function DarbAssabilIntegrationSection() {
                 setLoading(false);
             }
         }
-    }, [getToken, merchantId, t]);
+    }, [getToken, merchantId]);
 
     useEffect(() => {
         void loadConnection();
@@ -480,15 +460,14 @@ export default function DarbAssabilIntegrationSection() {
                 if (showSuccessNotice) {
                     setNotice(
                         data.serviceRatesStatus === "AVAILABLE"
-                            ? t("Darb Assabil pickup locations and service rates were refreshed.")
-                            : t("Darb Assabil pickup locations were refreshed."),
+                            ? "Darb Assabil pickup locations and service rates were refreshed."
+                            : "Darb Assabil pickup locations were refreshed.",
                     );
                 }
             } catch (exception) {
                 setError(
                     friendlyDarbAssabilError(
                         exception,
-                        t,
                         "Could not load Darb Assabil reference data.",
                     ),
                 );
@@ -496,7 +475,7 @@ export default function DarbAssabilIntegrationSection() {
                 setCatalogLoading(false);
             }
         },
-        [getToken, merchantId, t],
+        [getToken, merchantId],
     );
 
     useEffect(() => {
@@ -674,7 +653,7 @@ export default function DarbAssabilIntegrationSection() {
     const connectionStatus = useMemo(() => {
         if (!connection) {
             return {
-                label: t("Not connected"),
+                label: "Not connected",
                 classes:
                     "border-slate-700 bg-slate-800/70 text-slate-300",
                 icon: Clock3,
@@ -686,7 +665,7 @@ export default function DarbAssabilIntegrationSection() {
             "InvalidCredentials"
         ) {
             return {
-                label: t("Reconnect required"),
+                label: "Reconnect required",
                 classes:
                     "border-amber-500/20 bg-amber-500/10 text-amber-300",
                 icon: CircleAlert,
@@ -695,7 +674,7 @@ export default function DarbAssabilIntegrationSection() {
 
         if (connection.status === "Unavailable") {
             return {
-                label: t("Temporarily unavailable"),
+                label: "Temporarily unavailable",
                 classes:
                     "border-rose-500/20 bg-rose-500/10 text-rose-300",
                 icon: CircleAlert,
@@ -703,12 +682,12 @@ export default function DarbAssabilIntegrationSection() {
         }
 
         return {
-            label: t("Connected"),
+            label: "Connected",
             classes:
                 "border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
             icon: CheckCircle2,
         };
-    }, [connection, t]);
+    }, [connection]);
 
     async function handleConnect(
         event: FormEvent<HTMLFormElement>,
@@ -722,11 +701,11 @@ export default function DarbAssabilIntegrationSection() {
         const normalizedAccountId = accountId.trim();
 
         if (!normalizedApiKey) {
-            setError(t("Enter the API key from Darb Assabil developer settings."));
+            setError("Enter the API key from Darb Assabil developer settings.");
             return;
         }
         if (!normalizedAccountId) {
-            setError(t("Enter the Darb Assabil account ID."));
+            setError("Enter the Darb Assabil account ID.");
             return;
         }
 
@@ -752,7 +731,7 @@ export default function DarbAssabilIntegrationSection() {
             setReferenceData(null);
             loadedReferenceConnectionRef.current = null;
             setNotice(
-                t("Darb Assabil was connected successfully. No shipment was created."),
+                "Darb Assabil was connected successfully. No shipment was created.",
             );
 
             let currentSettings: DarbAssabilSettings | null = null;
@@ -780,7 +759,6 @@ export default function DarbAssabilIntegrationSection() {
             setError(
                 friendlyDarbAssabilError(
                     exception,
-                    t,
                     "Could not connect Darb Assabil.",
                 ),
             );
@@ -808,13 +786,12 @@ export default function DarbAssabilIntegrationSection() {
             refreshStatuses();
             loadedReferenceConnectionRef.current = null;
             setNotice(
-                t("Darb Assabil credentials were verified successfully."),
+                "Darb Assabil credentials were verified successfully.",
             );
         } catch (exception) {
             setError(
                 friendlyDarbAssabilError(
                     exception,
-                    t,
                     "Could not verify Darb Assabil.",
                 ),
             );
@@ -954,13 +931,12 @@ export default function DarbAssabilIntegrationSection() {
             setSettings(saved);
             setSettingsDraft(settingsToDraft(saved));
             setNotice(
-                t("Pickup origin and shipping defaults were saved locally."),
+                "Pickup origin and shipping defaults were saved locally.",
             );
         } catch (exception) {
             setError(
                 friendlyDarbAssabilError(
                     exception,
-                    t,
                     "Could not save Darb Assabil settings.",
                 ),
             );
@@ -1000,13 +976,12 @@ export default function DarbAssabilIntegrationSection() {
             loadedReferenceConnectionRef.current = null;
             setDisconnectModalOpen(false);
             setNotice(
-                t("Darb Assabil was disconnected successfully."),
+                "Darb Assabil was disconnected successfully.",
             );
         } catch (exception) {
             setError(
                 friendlyDarbAssabilError(
                     exception,
-                    t,
                     "Could not disconnect Darb Assabil.",
                 ),
             );
@@ -1046,12 +1021,12 @@ export default function DarbAssabilIntegrationSection() {
                                     </span>
                                     <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/20 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-300">
                                         <ShieldCheck size={13} />
-                                        {t("Merchant-approved shipment flow")}
+                                        Merchant-approved shipment flow
                                     </span>
                                 </div>
 
                                 <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-400">
-                                    {t("Connect the merchant's own account, verify access, configure the pickup origin, and choose the service used for checkout quotes and merchant-approved shipments.")}
+                                    Connect the merchant's own account, verify access, configure the pickup origin, and choose the service used for checkout quotes and merchant-approved shipments.
                                 </p>
                             </div>
                         </div>
@@ -1075,8 +1050,8 @@ export default function DarbAssabilIntegrationSection() {
                                         <RefreshCw size={17} />
                                     )}
                                     {verifying
-                                        ? t("Verifying...")
-                                        : t("Verify connection")}
+                                        ? "Verifying..."
+                                        : "Verify connection"}
                                 </button>
 
                                 <button
@@ -1090,7 +1065,7 @@ export default function DarbAssabilIntegrationSection() {
                                     className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 text-sm font-semibold text-slate-200 transition hover:border-cyan-500/40 hover:text-white"
                                 >
                                     <KeyRound size={17} />
-                                    {t("Replace credentials")}
+                                    Replace credentials
                                 </button>
 
                                 <button
@@ -1101,7 +1076,7 @@ export default function DarbAssabilIntegrationSection() {
                                     className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 text-sm font-semibold text-rose-300 transition hover:bg-rose-500/15"
                                 >
                                     <Unplug size={17} />
-                                    {t("Disconnect")}
+                                    Disconnect
                                 </button>
                             </div>
                         )}
@@ -1128,15 +1103,15 @@ export default function DarbAssabilIntegrationSection() {
                     )}
 
                     <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 px-4 py-3 text-sm leading-6 text-sky-200">
-                        <strong>{t("Full Darb Assabil flow:")}</strong>{" "}
-                        {t("The backend verifies credentials, loads reference data, calculates checkout delivery prices, and stores the pickup origin and selected service. It creates a Darb Assabil shipment only when the merchant chooses Send to Darb from the Orders page, and the merchant can later sync or cancel that shipment from the platform. Automatic pickup requests and wallet transfers are still not enabled.")}
+                        <strong>Full Darb Assabil flow:</strong>{" "}
+                        The backend verifies credentials, loads reference data, calculates checkout delivery prices, and stores the pickup origin and selected service. It creates a Darb Assabil shipment only when the merchant chooses Send to Darb from the Orders page, and the merchant can later sync or cancel that shipment from the platform. Automatic pickup requests and wallet transfers are still not enabled.
                     </div>
 
                     {loading ? (
                         <div className="flex min-h-40 items-center justify-center rounded-3xl border border-slate-800 bg-slate-950/40">
                             <LoaderCircle className="animate-spin text-cyan-300" />
                             <span className="ms-3 text-sm text-slate-400">
-                                {t("Loading Darb Assabil connection...")}
+                                Loading Darb Assabil connection...
                             </span>
                         </div>
                     ) : !connection || showCredentialForm ? (
@@ -1149,11 +1124,11 @@ export default function DarbAssabilIntegrationSection() {
                                     <div>
                                         <h2 className="font-semibold text-white">
                                             {connection
-                                                ? t("Replace Darb Assabil credentials")
-                                                : t("Connect Darb Assabil")}
+                                                ? "Replace Darb Assabil credentials"
+                                                : "Connect Darb Assabil"}
                                         </h2>
                                         <p className="mt-1 text-sm leading-6 text-slate-500">
-                                            {t("Generate an API key in the Darb Assabil developer page, then copy the API key and account ID here.")}
+                                            Generate an API key in the Darb Assabil developer page, then copy the API key and account ID here.
                                         </p>
                                     </div>
                                     {connection && (
@@ -1166,7 +1141,7 @@ export default function DarbAssabilIntegrationSection() {
                                             }}
                                             className="text-sm font-semibold text-slate-400 transition hover:text-white"
                                         >
-                                            {t("Cancel")}
+                                            Cancel
                                         </button>
                                     )}
                                 </div>
@@ -1174,7 +1149,7 @@ export default function DarbAssabilIntegrationSection() {
                                 <div className="mt-6 grid gap-4 lg:grid-cols-2">
                                     <label className="space-y-2">
                                         <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-                                            {t("Account ID")}
+                                            Account ID
                                         </span>
                                         <input
                                             value={accountId}
@@ -1185,14 +1160,14 @@ export default function DarbAssabilIntegrationSection() {
                                             }
                                             autoComplete="off"
                                             spellCheck={false}
-                                            placeholder={t("Darb Assabil account ID")}
+                                            placeholder="Darb Assabil account ID"
                                             className="min-h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-500"
                                         />
                                     </label>
 
                                     <label className="space-y-2">
                                         <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-                                            {t("API key")}
+                                            API key
                                         </span>
                                         <div className="relative">
                                             <input
@@ -1243,7 +1218,7 @@ export default function DarbAssabilIntegrationSection() {
                                         rel="noreferrer"
                                         className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-300 transition hover:text-cyan-200"
                                     >
-                                        {t("Open Darb Assabil")}
+                                        Open Darb Assabil
                                         <ExternalLink size={15} />
                                     </a>
 
@@ -1261,17 +1236,17 @@ export default function DarbAssabilIntegrationSection() {
                                             <KeyRound size={17} />
                                         )}
                                         {connecting
-                                            ? t("Verifying and connecting...")
+                                            ? "Verifying and connecting..."
                                             : connection
-                                              ? t("Replace connection")
-                                              : t("Connect securely")}
+                                              ? "Replace connection"
+                                              : "Connect securely"}
                                     </button>
                                 </div>
                             </form>
 
                             <aside className="rounded-3xl border border-slate-800 bg-slate-950/45 p-5 sm:p-6">
                                 <h2 className="font-semibold text-white">
-                                    {t("Connection checklist")}
+                                    Connection checklist
                                 </h2>
                                 <div className="mt-5 space-y-4">
                                     {[
@@ -1300,10 +1275,10 @@ export default function DarbAssabilIntegrationSection() {
                                             </span>
                                             <div>
                                                 <p className="text-sm font-medium text-white">
-                                                    {t(title)}
+                                                    {title}
                                                 </p>
                                                 <p className="mt-1 text-xs leading-5 text-slate-500">
-                                                    {t(text)}
+                                                    {text}
                                                 </p>
                                             </div>
                                         </div>
@@ -1336,7 +1311,7 @@ export default function DarbAssabilIntegrationSection() {
                                         label: "Pickup origin",
                                         value: settings?.originConfigured
                                             ? `${settings.originCity}, ${settings.originArea}`
-                                            : t("Not configured"),
+                                            : "Not configured",
                                         icon: MapPin,
                                     },
                                 ].map((item) => {
@@ -1349,7 +1324,7 @@ export default function DarbAssabilIntegrationSection() {
                                             <div className="flex items-center gap-2 text-slate-500">
                                                 <Icon size={16} />
                                                 <span className="text-xs font-medium">
-                                                    {t(item.label)}
+                                                    {item.label}
                                                 </span>
                                             </div>
                                             <p
@@ -1366,7 +1341,7 @@ export default function DarbAssabilIntegrationSection() {
                             {connection.status !== "Connected" && (
                                 <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm leading-6 text-amber-200">
                                     {connection.lastErrorMessage ??
-                                        t("Verify the connection or replace the API credentials.")}
+                                        "Verify the connection or replace the API credentials."}
                                 </div>
                             )}
 
@@ -1377,24 +1352,24 @@ export default function DarbAssabilIntegrationSection() {
                                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                                     <div>
                                         <h2 className="font-semibold text-white">
-                                            {t("Merchant pickup origin")}
+                                            Merchant pickup origin
                                         </h2>
                                         <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500">
-                                            {t("This address will later be used as the shipment origin when calculating delivery prices and creating Darb Assabil shipments. For now it is saved only in the platform database.")}
+                                            This address will later be used as the shipment origin when calculating delivery prices and creating Darb Assabil shipments. For now it is saved only in the platform database.
                                         </p>
                                     </div>
                                     <span className="inline-flex w-fit items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-400">
                                         <MapPin size={14} />
                                         {settings?.originConfigured
-                                            ? t("Origin configured")
-                                            : t("Origin required")}
+                                            ? "Origin configured"
+                                            : "Origin required"}
                                     </span>
                                 </div>
 
                                 <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                                     <label className="space-y-2">
                                         <span className="text-xs font-medium text-slate-400">
-                                            {t("Country code")}
+                                            Country code
                                         </span>
                                         <select
                                             value={settingsDraft.originCountryCode}
@@ -1423,8 +1398,8 @@ export default function DarbAssabilIntegrationSection() {
                                                 !settingsDraft.originCountryCode && (
                                                     <option value="">
                                                         {catalogLoading
-                                                            ? t("Loading pickup locations...")
-                                                            : t("No pickup countries available")}
+                                                            ? "Loading pickup locations..."
+                                                            : "No pickup countries available"}
                                                     </option>
                                                 )}
                                             {countryOptions.map((countryCode) => (
@@ -1437,7 +1412,7 @@ export default function DarbAssabilIntegrationSection() {
 
                                     <label className="space-y-2">
                                         <span className="text-xs font-medium text-slate-400">
-                                            {t("Pickup city")}
+                                            Pickup city
                                         </span>
                                         <select
                                             value={settingsDraft.originCity}
@@ -1464,10 +1439,10 @@ export default function DarbAssabilIntegrationSection() {
                                         >
                                             <option value="">
                                                 {catalogLoading
-                                                    ? t("Loading cities...")
+                                                    ? "Loading cities..."
                                                     : filteredCityOptions.length === 0
-                                                      ? t("No pickup cities available")
-                                                      : t("Select pickup city")}
+                                                      ? "No pickup cities available"
+                                                      : "Select pickup city"}
                                             </option>
                                             {settingsDraft.originCity &&
                                                 !filteredCityOptions.some(
@@ -1492,7 +1467,7 @@ export default function DarbAssabilIntegrationSection() {
 
                                     <label className="space-y-2">
                                         <span className="text-xs font-medium text-slate-400">
-                                            {t("Pickup area")}
+                                            Pickup area
                                         </span>
                                         <select
                                             value={settingsDraft.originArea}
@@ -1523,12 +1498,12 @@ export default function DarbAssabilIntegrationSection() {
                                         >
                                             <option value="">
                                                 {!settingsDraft.originCity
-                                                    ? t("Select a city first")
+                                                    ? "Select a city first"
                                                     : catalogLoading
-                                                      ? t("Loading areas...")
+                                                      ? "Loading areas..."
                                                       : areaOptions.length === 0
-                                                        ? t("No pickup areas available")
-                                                        : t("Select pickup area")}
+                                                        ? "No pickup areas available"
+                                                        : "Select pickup area"}
                                             </option>
                                             {settingsDraft.originArea &&
                                                 !areaOptions.some(
@@ -1550,7 +1525,7 @@ export default function DarbAssabilIntegrationSection() {
 
                                     <label className="space-y-2">
                                         <span className="text-xs font-medium text-slate-400">
-                                            {t("Shipping paid by")}
+                                            Shipping paid by
                                         </span>
                                         <select
                                             value={settingsDraft.defaultPaymentBy}
@@ -1564,20 +1539,20 @@ export default function DarbAssabilIntegrationSection() {
                                             className="min-h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-cyan-500"
                                         >
                                             <option value="Sender">
-                                                {t("Sender")}
+                                                Sender
                                             </option>
                                             <option value="Receiver">
-                                                {t("Receiver")}
+                                                Receiver
                                             </option>
                                             <option value="Sales">
-                                                {t("Sales")}
+                                                Sales
                                             </option>
                                         </select>
                                     </label>
 
                                     <label className="space-y-2 md:col-span-2 xl:col-span-4">
                                         <span className="text-xs font-medium text-slate-400">
-                                            {t("Detailed pickup address (optional)")}
+                                            Detailed pickup address (optional)
                                         </span>
                                         <input
                                             value={settingsDraft.originAddress ?? ""}
@@ -1588,7 +1563,7 @@ export default function DarbAssabilIntegrationSection() {
                                                         event.target.value,
                                                 }))
                                             }
-                                            placeholder={t("Optional: street, shop name, nearby landmark, or pickup note")}
+                                            placeholder="Optional: street, shop name, nearby landmark, or pickup note"
                                             className="min-h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-cyan-500"
                                         />
                                     </label>
@@ -1600,16 +1575,14 @@ export default function DarbAssabilIntegrationSection() {
                                                     <div>
                                                         <div className="flex flex-wrap items-center gap-2">
                                                             <h3 className="text-sm font-semibold text-white">
-                                                                {t("Darb Assabil service")}
+                                                                Darb Assabil service
                                                             </h3>
                                                             <span className="rounded-full border border-rose-500/20 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold text-rose-300">
-                                                                {t("Required")}
+                                                                Required
                                                             </span>
                                                         </div>
                                                         <p className="mt-1 text-xs leading-5 text-slate-500">
-                                                            {t(
-                                                                "Choose the Darb Assabil service used for this store's shipping quotes. Select Standard or Express for ordinary delivery. Cash collection is intended for collecting money from the receiver.",
-                                                            )}
+                                                            Choose the Darb Assabil service used for this store's shipping quotes. Select Standard or Express for ordinary delivery. Cash collection is intended for collecting money from the receiver.
                                                         </p>
                                                     </div>
 
@@ -1627,7 +1600,7 @@ export default function DarbAssabilIntegrationSection() {
                                                             className="min-h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none transition focus:border-cyan-500"
                                                         >
                                                             <option value="">
-                                                                {t("Select a Darb Assabil service")}
+                                                                Select a Darb Assabil service
                                                             </option>
                                                             {settingsDraft.defaultServiceId &&
                                                                 !selectableServiceRates.some(
@@ -1640,9 +1613,7 @@ export default function DarbAssabilIntegrationSection() {
                                                                             settingsDraft.defaultServiceId
                                                                         }
                                                                     >
-                                                                        {t(
-                                                                            "Previously selected service",
-                                                                        )}
+                                                                        Previously selected service
                                                                     </option>
                                                                 )}
                                                             {selectableServiceRates.map(
@@ -1653,12 +1624,9 @@ export default function DarbAssabilIntegrationSection() {
                                                                     >
                                                                         {serviceRateLabel(
                                                                             service,
-                                                                            t,
                                                                         )}
                                                                         {service.primary
-                                                                            ? ` · ${t(
-                                                                                  "Primary",
-                                                                              )}`
+                                                                            ? ` · Primary`
                                                                             : ""}
                                                                     </option>
                                                                 ),
@@ -1668,17 +1636,11 @@ export default function DarbAssabilIntegrationSection() {
                                                         <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-3 text-xs leading-5 text-amber-200">
                                                             {referenceData?.serviceRatesStatus ===
                                                             "PICKUP_DETAILS_REQUIRED"
-                                                                ? t(
-                                                                      "Complete the pickup details in your Darb Assabil account, then refresh the reference data to load delivery services.",
-                                                                  )
+                                                                ? "Complete the pickup details in your Darb Assabil account, then refresh the reference data to load delivery services."
                                                                 : referenceData?.serviceRatesStatus ===
                                                                     "UNAVAILABLE"
-                                                                  ? t(
-                                                                        "Delivery services are temporarily unavailable. Refresh the reference data and try again.",
-                                                                    )
-                                                                  : t(
-                                                                        "Darb Assabil did not return a usable service ID. Refresh the reference data or complete the delivery setup in Darb Assabil.",
-                                                                    )}
+                                                                  ? "Delivery services are temporarily unavailable. Refresh the reference data and try again."
+                                                                  : "Darb Assabil did not return a usable service ID. Refresh the reference data or complete the delivery setup in Darb Assabil."}
                                                         </div>
                                                     )}
 
@@ -1689,9 +1651,7 @@ export default function DarbAssabilIntegrationSection() {
                                                                 className="mt-0.5 shrink-0"
                                                             />
                                                             <span>
-                                                                {t(
-                                                                    "Cash collection is not a normal delivery speed. Choose it only when Darb Assabil should collect the order value from the receiver.",
-                                                                )}
+                                                                Cash collection is not a normal delivery speed. Choose it only when Darb Assabil should collect the order value from the receiver.
                                                             </span>
                                                         </div>
                                                     )}
@@ -1703,15 +1663,13 @@ export default function DarbAssabilIntegrationSection() {
                                                             <div className="flex items-start justify-between gap-3">
                                                                 <div>
                                                                     <p className="text-xs font-medium text-slate-500">
-                                                                        {t("Selected service")}
+                                                                        Selected service
                                                                     </p>
                                                                     <p className="mt-1 text-sm font-semibold text-white">
                                                                         {normalizedText(
                                                                             selectedService.title,
                                                                         ) ||
-                                                                            t(
-                                                                                "Darb Assabil service",
-                                                                            )}
+                                                                            "Darb Assabil service"}
                                                                     </p>
                                                                 </div>
                                                                 {servicePriceLabel(
@@ -1735,7 +1693,6 @@ export default function DarbAssabilIntegrationSection() {
                                                                             >
                                                                                 {serviceAttributeLabel(
                                                                                     attribute,
-                                                                                    t,
                                                                                 )}
                                                                             </span>
                                                                         ),
@@ -1744,16 +1701,12 @@ export default function DarbAssabilIntegrationSection() {
                                                             )}
 
                                                             <p className="text-xs leading-5 text-slate-500">
-                                                                {t(
-                                                                    "The selected service is stored securely and used automatically for checkout quotes and when the merchant creates a shipment from an order.",
-                                                                )}
+                                                                The selected service is stored securely and used automatically for checkout quotes and when the merchant creates a shipment from an order.
                                                             </p>
                                                         </div>
                                                     ) : (
                                                         <div className="flex min-h-24 items-center justify-center text-center text-xs leading-5 text-slate-500">
-                                                            {t(
-                                                                "Choose a service to see its purpose and price.",
-                                                            )}
+                                                            Choose a service to see its purpose and price.
                                                         </div>
                                                     )}
                                                 </div>
@@ -1764,7 +1717,7 @@ export default function DarbAssabilIntegrationSection() {
                                                     <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3 text-xs text-slate-500">
                                                         <MapPin size={14} />
                                                         <span>
-                                                            {t("Pickup coordinates")}
+                                                            Pickup coordinates
                                                         </span>
                                                         <code className="rounded-md bg-slate-950 px-2 py-1 text-slate-300">
                                                             {settingsDraft.originLatitude},{" "}
@@ -1791,8 +1744,8 @@ export default function DarbAssabilIntegrationSection() {
                                             <Save size={17} />
                                         )}
                                         {savingSettings
-                                            ? t("Saving...")
-                                            : t("Save shipping settings")}
+                                            ? "Saving..."
+                                            : "Save shipping settings"}
                                     </button>
                                 </div>
                             </form>
@@ -1801,14 +1754,14 @@ export default function DarbAssabilIntegrationSection() {
                                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                                     <div>
                                         <h2 className="font-semibold text-white">
-                                            {t("Darb Assabil reference data")}
+                                            Darb Assabil reference data
                                         </h2>
                                         <p className="mt-1 text-sm leading-6 text-slate-500">
-                                            {t("Cities, areas, and service rates are fetched automatically using read-only API requests. Nothing is booked or changed remotely.")}
+                                            Cities, areas, and service rates are fetched automatically using read-only API requests. Nothing is booked or changed remotely.
                                         </p>
                                         {referenceData && (
                                             <p className="mt-2 text-xs text-slate-600">
-                                                {t("Last fetched")}: {formatDate(referenceData.fetchedAt)}
+                                                Last fetched: {formatDate(referenceData.fetchedAt)}
                                             </p>
                                         )}
                                     </div>
@@ -1829,15 +1782,15 @@ export default function DarbAssabilIntegrationSection() {
                                             <RefreshCw size={17} />
                                         )}
                                         {catalogLoading
-                                            ? t("Loading reference data...")
-                                            : t("Refresh reference data")}
+                                            ? "Loading reference data..."
+                                            : "Refresh reference data"}
                                     </button>
                                 </div>
 
                                 {catalogLoading && !referenceData && (
                                     <div className="mt-6 flex min-h-28 items-center justify-center rounded-2xl border border-slate-800 bg-slate-900/50 text-sm text-slate-500">
                                         <LoaderCircle className="me-2 animate-spin" size={18} />
-                                        {t("Loading cities, areas, and services...")}
+                                        Loading cities, areas, and services...
                                     </div>
                                 )}
 
@@ -1846,7 +1799,7 @@ export default function DarbAssabilIntegrationSection() {
                                         <div>
                                             <div className="mb-3 flex items-center justify-between">
                                                 <h3 className="text-sm font-semibold text-white">
-                                                    {t("Available pickup locations")}
+                                                    Available pickup locations
                                                 </h3>
                                                 <span className="text-xs text-slate-500">
                                                     {referenceData.branches.length}
@@ -1855,7 +1808,7 @@ export default function DarbAssabilIntegrationSection() {
                                             <div className="max-h-96 space-y-3 overflow-y-auto pe-1">
                                                 {referenceData.branches.length === 0 ? (
                                                     <p className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-500">
-                                                        {t("No pickup locations were returned.")}
+                                                        No pickup locations were returned.
                                                     </p>
                                                 ) : (
                                                     referenceData.branches.map(
@@ -1863,7 +1816,7 @@ export default function DarbAssabilIntegrationSection() {
                                                             const title =
                                                                 normalizedText(branch.branchCode) ||
                                                                 normalizedText(branch.branchGroup) ||
-                                                                `${t("Branch")} ${index + 1}`;
+                                                                `Branch ${index + 1}`;
                                                             const location = [
                                                                 normalizedText(branch.city),
                                                                 normalizedText(branch.area),
@@ -1886,12 +1839,12 @@ export default function DarbAssabilIntegrationSection() {
                                                                             <p className="mt-1 text-xs text-slate-500">
                                                                                 {location ||
                                                                                     branch.countryCode ||
-                                                                                    t("Location not provided")}
+                                                                                    "Location not provided"}
                                                                             </p>
                                                                         </div>
                                                                         {(branch.areas ?? []).length > 0 && (
                                                                             <span className="rounded-full bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-400">
-                                                                                {(branch.areas ?? []).length} {t("areas")}
+                                                                                {(branch.areas ?? []).length} areas
                                                                             </span>
                                                                         )}
                                                                     </div>
@@ -1913,7 +1866,7 @@ export default function DarbAssabilIntegrationSection() {
                                         <div>
                                             <div className="mb-3 flex items-center justify-between">
                                                 <h3 className="text-sm font-semibold text-white">
-                                                    {t("Available Darb Assabil services")}
+                                                    Available Darb Assabil services
                                                 </h3>
                                                 <span className="text-xs text-slate-500">
                                                     {referenceData.serviceRates.length}
@@ -1923,20 +1876,16 @@ export default function DarbAssabilIntegrationSection() {
                                                 {referenceData.serviceRatesStatus ===
                                                 "PICKUP_DETAILS_REQUIRED" ? (
                                                     <p className="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm leading-6 text-amber-200">
-                                                        {t(
-                                                            "Complete the pickup details in your Darb Assabil account before loading service rates.",
-                                                        )}
+                                                        Complete the pickup details in your Darb Assabil account before loading service rates.
                                                     </p>
                                                 ) : referenceData.serviceRatesStatus ===
                                                   "UNAVAILABLE" ? (
                                                     <p className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-sm leading-6 text-slate-400">
-                                                        {t(
-                                                            "Service rates are temporarily unavailable. Pickup locations are still available.",
-                                                        )}
+                                                        Service rates are temporarily unavailable. Pickup locations are still available.
                                                     </p>
                                                 ) : referenceData.serviceRates.length === 0 ? (
                                                     <p className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-500">
-                                                        {t("No service rates were returned.")}
+                                                        No service rates were returned.
                                                     </p>
                                                 ) : (
                                                     referenceData.serviceRates.map((rate, index) => (
@@ -1952,17 +1901,17 @@ export default function DarbAssabilIntegrationSection() {
                                                                     <div className="flex flex-wrap items-center gap-2">
                                                                         <p className="text-sm font-semibold text-white">
                                                                             {rate.title ??
-                                                                                `${t("Service")} ${index + 1}`}
+                                                                                `Service ${index + 1}`}
                                                                         </p>
                                                                         {rate.primary && (
                                                                             <span className="rounded-full bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-300">
-                                                                                {t("Primary")}
+                                                                                Primary
                                                                             </span>
                                                                         )}
                                                                     </div>
                                                                     <p className="mt-1 text-xs text-slate-500">
                                                                         {servicePriceLabel(rate) ??
-                                                                            t("Rate not provided")}
+                                                                            "Rate not provided"}
                                                                     </p>
                                                                     {normalizedServiceAttributes(
                                                                         rate,
@@ -1980,7 +1929,6 @@ export default function DarbAssabilIntegrationSection() {
                                                                                     >
                                                                                         {serviceAttributeLabel(
                                                                                             attribute,
-                                                                                            t,
                                                                                         )}
                                                                                     </span>
                                                                                 ),
@@ -2006,7 +1954,7 @@ export default function DarbAssabilIntegrationSection() {
                                                                         }
                                                                         className="rounded-lg border border-cyan-500/20 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500/15 disabled:cursor-default disabled:opacity-70"
                                                                     >
-                                                                        {rate.id === settingsDraft.defaultServiceId ? t("Selected") : t("Select")}
+                                                                        {rate.id === settingsDraft.defaultServiceId ? "Selected" : "Select"}
                                                                     </button>
                                                                 )}
                                                             </div>

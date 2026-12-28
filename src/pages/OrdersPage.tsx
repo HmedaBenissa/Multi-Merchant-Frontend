@@ -33,9 +33,6 @@ import OrderDetailsModal from "../Components/orders/OrderDetailsModal";
 import {
     useMerchant,
 } from "../Context/MerchantContext";
-import {
-    useI18n,
-} from "../i18n/I18nProvider";
 
 import {
     approveBankTransferPayment,
@@ -164,7 +161,6 @@ function formatDateTime(value: string): {
 export default function OrdersPage() {
     const { getToken } = useAuth();
     const { activeMerchant } = useMerchant();
-    const { t } = useI18n();
 
     const merchantId =
         activeMerchant?.id ?? null;
@@ -312,7 +308,6 @@ export default function OrdersPage() {
         return () => window.clearInterval(intervalId);
     }, [hasPendingEzonePayment, loadOrders]);
 
-
     async function openOrder(orderId: number) {
         if (merchantId === null) {
             return;
@@ -380,7 +375,7 @@ export default function OrdersPage() {
             return true;
         } catch (exception) {
             setShipmentError(
-                t("Could not create the Darb Assabil shipment."),
+                "Could not create the Darb Assabil shipment.",
             );
 
             loadedRequestRef.current = null;
@@ -425,18 +420,16 @@ export default function OrdersPage() {
                 updatedOrder.orderStatus === "Cancelled"
             ) {
                 setShipmentNotice(
-                    t(
-                        "The Darb shipment was cancelled or deleted, so the local order was cancelled and its stock was restored.",
-                    ),
+                    "The Darb shipment was cancelled or deleted, so the local order was cancelled and its stock was restored.",
                 );
             } else {
                 setShipmentNotice(
-                    t("Darb shipment status updated."),
+                    "Darb shipment status updated.",
                 );
             }
         } catch (exception) {
             setShipmentError(
-                t("Could not update the Darb shipment status."),
+                "Could not update the Darb shipment status.",
             );
         } finally {
             setSyncingOrderId(null);
@@ -590,8 +583,8 @@ export default function OrdersPage() {
         } catch (exception) {
             setActionError(
                 exception instanceof Error
-                    ? t(exception.message)
-                    : t("Could not approve the bank transfer."),
+                    ? exception.message
+                    : "Could not approve the bank transfer.",
             );
             return false;
         } finally {
@@ -618,8 +611,8 @@ export default function OrdersPage() {
         } catch (exception) {
             setActionError(
                 exception instanceof Error
-                    ? t(exception.message)
-                    : t("Could not reject the bank transfer."),
+                    ? exception.message
+                    : "Could not reject the bank transfer.",
             );
             return false;
         } finally {
@@ -777,7 +770,7 @@ export default function OrdersPage() {
             setError(
                 exception instanceof Error
                     ? exception.message
-                    : t("Could not export orders."),
+                    : "Could not export orders.",
             );
         } finally {
             setExporting(false);
@@ -800,17 +793,17 @@ export default function OrdersPage() {
                                 </div>
                                 <div className="min-w-0">
                                     <h1 className="text-2xl font-bold tracking-tight text-white">
-                                        {t("Orders")}
+                                        Orders
                                     </h1>
                                     <p className="mt-1 text-sm text-slate-400">
-                                        {t("Review customers, payments, delivery and order progress in one place.")}
+                                        Review customers, payments, delivery and order progress in one place.
                                     </p>
                                 </div>
                             </div>
 
                             <div className="flex flex-wrap items-center gap-3">
                                 <span className="inline-flex min-h-10 items-center rounded-xl border border-slate-700/80 bg-slate-950/45 px-3 text-xs font-semibold text-slate-400">
-                                    {pagination.totalElements} {t("orders")}
+                                    {pagination.totalElements} orders
                                 </span>
 
                                 <button
@@ -828,8 +821,8 @@ export default function OrdersPage() {
                                         <FileSpreadsheet size={15} />
                                     )}
                                     {exporting
-                                        ? t("Exporting...")
-                                        : t("Export to Excel")}
+                                        ? "Exporting..."
+                                        : "Export to Excel"}
                                 </button>
 
                                 <button
@@ -849,7 +842,7 @@ export default function OrdersPage() {
                                                 : ""
                                         }
                                     />
-                                    {t("Refresh")}
+                                    Refresh
                                 </button>
                             </div>
                         </div>
@@ -915,17 +908,17 @@ export default function OrdersPage() {
                                         </colgroup>
                                         <thead className="sticky top-0 z-10 border-b border-slate-800/90 bg-[#080d1b]/95 backdrop-blur-xl">
                                             <tr className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
-                                                <th className="px-6 py-4">{t("Order")}</th>
-                                                <th className="px-6 py-4">{t("Customer")}</th>
-                                                <th className="px-6 py-4">{t("Contact")}</th>
-                                                <th className="px-6 py-4">{t("Amounts")}</th>
-                                                <th className="px-6 py-4">{t("Order note")}</th>
-                                                <th className="px-6 py-4">{t("Status")}</th>
+                                                <th className="px-6 py-4">Order</th>
+                                                <th className="px-6 py-4">Customer</th>
+                                                <th className="px-6 py-4">Contact</th>
+                                                <th className="px-6 py-4">Amounts</th>
+                                                <th className="px-6 py-4">Order note</th>
+                                                <th className="px-6 py-4">Status</th>
                                                 <th className="min-w-48 px-6 py-4 text-center align-middle">
-                                                    {t("Darb shipment")}
+                                                    Darb shipment
                                                 </th>
-                                                <th className="px-6 py-4">{t("Created")}</th>
-                                                <th className="px-6 py-4 text-center">{t("Actions")}</th>
+                                                <th className="px-6 py-4">Created</th>
+                                                <th className="px-6 py-4 text-center">Actions</th>
                                             </tr>
                                         </thead>
 
@@ -1004,8 +997,8 @@ export default function OrdersPage() {
                                                                         </p>
                                                                         <p className="mt-1 max-w-60 truncate text-xs text-slate-500">
                                                                             {row.customerId
-                                                                                ? `${t("Customer")} #${row.customerId}`
-                                                                                : t("Storefront customer")}
+                                                                                ? `Customer #${row.customerId}`
+                                                                                : "Storefront customer"}
                                                                         </p>
                                                                     </div>
                                                                 </div>
@@ -1031,10 +1024,10 @@ export default function OrdersPage() {
                                                                     </p>
                                                                     <div className="mt-1.5 flex flex-col gap-0.5 text-[11px] text-slate-500">
                                                                         <span className="whitespace-nowrap">
-                                                                            {t("Subtotal")} {formatCurrency(subtotal)}
+                                                                            Subtotal {formatCurrency(subtotal)}
                                                                         </span>
                                                                         <span className="whitespace-nowrap text-slate-600">
-                                                                            {t("Shipping")} {formatCurrency(shipping)}
+                                                                            Shipping {formatCurrency(shipping)}
                                                                         </span>
                                                                     </div>
                                                                 </div>
@@ -1059,14 +1052,14 @@ export default function OrdersPage() {
                                                                             order.orderStatus,
                                                                         )}`}
                                                                     >
-                                                                        {t(order.orderStatus)}
+                                                                        {order.orderStatus}
                                                                     </span>
                                                                     <span
                                                                         className={`inline-flex min-h-7 items-center rounded-full border px-3 text-xs font-semibold ${paymentStatusClass(
                                                                             order.paymentStatus,
                                                                         )}`}
                                                                     >
-                                                                        {t(order.paymentMethod)}: {t(order.paymentStatus)}
+                                                                        {order.paymentMethod}: {order.paymentStatus}
                                                                     </span>
                                                                 </div>
                                                             </td>
@@ -1089,7 +1082,7 @@ export default function OrdersPage() {
                                                                             ) : (
                                                                                 <Truck size={13} />
                                                                             )}
-                                                                            {t(darbStatusLabel)}
+                                                                            {darbStatusLabel}
                                                                         </span>
 
                                                                         {order.darbAssabilShipment?.remoteReference && (
@@ -1105,7 +1098,7 @@ export default function OrdersPage() {
                                                                         {shipmentStatus === "Created" && (
                                                                             <button
                                                                                 type="button"
-                                                                                title={t("Sync Darb status")}
+                                                                                title="Sync Darb status"
                                                                                 disabled={syncingOrderId === order.id}
                                                                                 onClick={() =>
                                                                                     void handleSyncDarbShipment(order)
@@ -1120,7 +1113,7 @@ export default function OrdersPage() {
                                                                                             : ""
                                                                                     }
                                                                                 />
-                                                                                {t("Sync status")}
+                                                                                Sync status
                                                                             </button>
                                                                         )}
 
@@ -1128,7 +1121,7 @@ export default function OrdersPage() {
                                                                 ) : (
                                                                     <div className="mx-auto flex min-h-24 w-full max-w-52 items-center justify-center rounded-2xl border border-dashed border-slate-800/70 bg-slate-950/20 text-center">
                                                                         <span className="text-xs text-slate-600">
-                                                                            {t("Not Darb")}
+                                                                            Not Darb
                                                                         </span>
                                                                     </div>
                                                                 )}
@@ -1161,13 +1154,13 @@ export default function OrdersPage() {
                                                                                 onClick={() => requestDarbShipment(order)}
                                                                                 title={
                                                                                     retryDarb
-                                                                                          ? t("Retry Darb")
-                                                                                          : t("Send to Darb")
+                                                                                          ? "Retry Darb"
+                                                                                          : "Send to Darb"
                                                                                 }
                                                                                 aria-label={
                                                                                     retryDarb
-                                                                                        ? t("Retry Darb")
-                                                                                        : t("Send to Darb")
+                                                                                        ? "Retry Darb"
+                                                                                        : "Send to Darb"
                                                                                 }
                                                                                 className={`group inline-flex h-10 min-w-[82px] items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-xs font-bold shadow-lg transition duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${
                                                                                     retryDarb
@@ -1188,19 +1181,19 @@ export default function OrdersPage() {
                                                                                 ) : (
                                                                                     <Send
                                                                                         size={15}
-                                                                                        className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
+                                                                                        className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                                                                                     />
                                                                                 )}
                                                                                 {retryDarb
-                                                                                    ? t("Retry")
-                                                                                    : t("Send")}
+                                                                                    ? "Retry"
+                                                                                    : "Send"}
                                                                             </button>
                                                                         )}
 
                                                                     <button
                                                                         type="button"
-                                                                        title={t("View order")}
-                                                                        aria-label={t("View order")}
+                                                                        title="View order"
+                                                                        aria-label="View order"
                                                                         disabled={loadingOrderId === order.id}
                                                                         onClick={() => void openOrder(order.id)}
                                                                         className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-950/30 text-slate-300 transition hover:border-violet-500/40 hover:bg-violet-500/10 hover:text-violet-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/40 disabled:cursor-not-allowed disabled:opacity-50"

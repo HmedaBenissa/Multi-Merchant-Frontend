@@ -32,8 +32,6 @@ import {
     useMerchant,
 } from "../Context/MerchantContext";
 
-import { useI18n } from "../i18n/I18nProvider";
-
 import {
     ApiError,
 } from "../services/apiClient";
@@ -61,7 +59,6 @@ function errorMessage(
 }
 
 export default function StorefrontPage() {
-    const { t } = useI18n();
     const {
         activeMerchant,
     } = useMerchant();
@@ -483,16 +480,16 @@ export default function StorefrontPage() {
                             id="restart-storefront-title"
                             className="mt-5 text-xl font-bold text-white"
                         >
-                            {t("Restart storefront setup?")}
+                            Restart storefront setup?
                         </h2>
 
                         <p className="mt-3 text-sm leading-6 text-slate-400">
-                            {t("You will return to layout and theme selection. Your products, customers and orders are not affected. Draft storefront customizations will be replaced when you finish the new setup.")}
+                            You will return to layout and theme selection. Your products, customers and orders are not affected. Draft storefront customizations will be replaced when you finish the new setup.
                         </p>
 
                         {published && (
                             <p className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 text-sm leading-6 text-emerald-200">
-                                {t("Your currently published store will stay online until you publish the replacement design.")}
+                                Your currently published store will stay online until you publish the replacement design.
                             </p>
                         )}
 
@@ -503,7 +500,7 @@ export default function StorefrontPage() {
                                 onClick={() => setRestartOpen(false)}
                                 className="min-h-11 rounded-xl border border-slate-700 px-5 text-sm font-semibold text-slate-300 transition hover:bg-slate-800 disabled:opacity-50"
                             >
-                                {t("Keep current design")}
+                                Keep current design
                             </button>
 
                             <button
@@ -517,7 +514,7 @@ export default function StorefrontPage() {
                                 ) : (
                                     <RotateCcw size={17} />
                                 )}
-                                {t("Restart setup")}
+                                Restart setup
                             </button>
                         </div>
                     </div>

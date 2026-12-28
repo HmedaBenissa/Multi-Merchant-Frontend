@@ -532,15 +532,6 @@
         border-top-color: var(--sf-mobile-line);
     }
 
-    /* RTL keeps spacing and icon direction sensible. */
-    [dir="rtl"] .sf-cart-line__total {
-        justify-self: end;
-    }
-
-    [dir="rtl"] .sf-back-link svg,
-    [dir="rtl"] .sf-button svg[data-lucide="arrow-right"] {
-        transform: scaleX(-1);
-    }
 }
 
 @media (max-width: 480px) {
@@ -1035,10 +1026,6 @@
     .sf-order-summary--mobile .sf-order-item > strong {
         grid-column: 2;
         justify-self: start;
-    }
-
-    [dir="rtl"] .sf-order-summary--mobile .sf-order-item > strong {
-        justify-self: end;
     }
 
     .sf-checkout-block,

@@ -52,8 +52,6 @@ import {
     useMerchant,
 } from "../Context/MerchantContext";
 
-import { useI18n } from "../i18n/I18nProvider";
-
 import {
     ApiError,
 } from "../services/apiClient";
@@ -250,7 +248,6 @@ function parseSectionTarget(
 }
 
 export default function StorefrontCustomizePage() {
-    const { t } = useI18n();
     const {
         activeMerchant,
     } = useMerchant();
@@ -561,8 +558,8 @@ export default function StorefrontCustomizePage() {
             setDomainOverview(refreshed);
             setCustomDomainInput("");
             setNotice(domain.verificationTarget
-                ? t("Custom domain added. Add the required CNAME shown below, then check verification.")
-                : t("Custom domain saved."));
+                ? "Custom domain added. Add the required CNAME shown below, then check verification."
+                : "Custom domain saved.");
         } catch (exception) {
             setError(
                 errorMessage(
@@ -583,11 +580,11 @@ export default function StorefrontCustomizePage() {
             const domain = await refreshStorefrontCustomDomain(getToken, merchantId, domainId);
             const refreshed = await getStorefrontCustomDomains(getToken, merchantId);
             setDomainOverview(refreshed);
-            setNotice(t(domain.status === "Active"
+            setNotice(domain.status === "Active"
                 ? "Custom domain is connected and ready."
-                : "DNS is still being verified. Confirm your CNAME and try again shortly."));
+                : "DNS is still being verified. Confirm your CNAME and try again shortly.");
         } catch (exception) {
-            setError(errorMessage(exception, t("Could not check the custom domain.")));
+            setError(errorMessage(exception, "Could not check the custom domain."));
         } finally {
             setDomainBusy(false);
         }
@@ -1183,24 +1180,24 @@ export default function StorefrontCustomizePage() {
                     <div className="store-editor-domains__intro">
                         <span className="store-editor-domains__icon"><Globe2 size={17} /></span>
                         <div>
-                            <h2 id="store-editor-domains-title">{t("Store address")}</h2>
-                            <p>{t("Use your Smart Masar address now, or add a domain you already own.")}</p>
+                            <h2 id="store-editor-domains-title">Store address</h2>
+                            <p>Use your Smart Masar address now, or add a domain you already own.</p>
                         </div>
                     </div>
                     <div className="store-editor-domains__default">
-                        <span>{t("Default address")}</span>
+                        <span>Default address</span>
                         <strong dir="ltr">{defaultStorefrontUrl}</strong>
                     </div>
                     <form className="store-editor-domains__form" onSubmit={(event) => { event.preventDefault(); void addCustomDomain(); }}>
-                        <label className="sr-only" htmlFor="storefront-custom-domain">{t("Custom domain")}</label>
+                        <label className="sr-only" htmlFor="storefront-custom-domain">Custom domain</label>
                         <input id="storefront-custom-domain" value={customDomainInput} onChange={(event) => setCustomDomainInput(event.target.value)} disabled={domainBusy} placeholder="www.example.com" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
                         <button type="submit" disabled={domainBusy || !customDomainInput.trim()}>
                             {domainBusy ? <LoaderCircle size={15} className="animate-spin" /> : <Globe2 size={15} />}
-                            {t("Add domain")}
+                            Add domain
                         </button>
                     </form>
                     {domainOverview && !domainOverview.providerConfigured && (
-                        <p className="store-editor-domains__hint">{t("Your domain request is saved securely. DNS verification will be available when production domain hosting is enabled.")}</p>
+                        <p className="store-editor-domains__hint">Your domain request is saved securely. DNS verification will be available when production domain hosting is enabled.</p>
                     )}
                     {domainOverview && domainOverview.domains.length > 0 && (
                         <div className="store-editor-domains__list">
@@ -1208,10 +1205,10 @@ export default function StorefrontCustomizePage() {
                                 <div key={domain.id} className="store-editor-domains__item">
                                     <div>
                                         <strong dir="ltr">{domain.hostname}</strong>
-                                        <span className={`store-editor-domain-status store-editor-domain-status--${domain.status}`}>{t(domain.status === "Active" ? "Connected" : domain.status === "PendingVerification" ? "Awaiting DNS verification" : domain.status === "Failed" ? "Needs attention" : "Saved for setup")}</span>
+                                        <span className={`store-editor-domain-status store-editor-domain-status--${domain.status}`}>{domain.status === "Active" ? "Connected" : domain.status === "PendingVerification" ? "Awaiting DNS verification" : domain.status === "Failed" ? "Needs attention" : "Saved for setup"}</span>
                                         {domain.status !== "Active" && domain.verificationTarget && (
                                             <p className="store-editor-domains__dns-instruction">
-                                                {t("Add a CNAME record for")} <b dir="ltr">{domain.hostname}</b> {t("pointing to")} <b dir="ltr">{domain.verificationTarget}</b>.
+                                                Add a CNAME record for <b dir="ltr">{domain.hostname}</b> pointing to <b dir="ltr">{domain.verificationTarget}</b>.
                                             </p>
                                         )}
                                     </div>
@@ -1219,10 +1216,10 @@ export default function StorefrontCustomizePage() {
                                         {domain.status !== "Active" && (
                                             <button type="button" disabled={domainBusy} onClick={() => void refreshCustomDomain(domain.id)}>
                                                 <RefreshCw size={14} className={domainBusy ? "animate-spin" : ""} />
-                                                {t("Check verification")}
+                                                Check verification
                                             </button>
                                         )}
-                                        <button type="button" disabled={domainBusy} onClick={() => void deleteCustomDomain(domain.id)}>{t("Remove")}</button>
+                                        <button type="button" disabled={domainBusy} onClick={() => void deleteCustomDomain(domain.id)}>Remove</button>
                                     </div>
                                 </div>
                             ))}
@@ -1238,7 +1235,7 @@ export default function StorefrontCustomizePage() {
                         <span>{notice}</span>
                         <button
                             type="button"
-                            aria-label={t("Dismiss notification")}
+                            aria-label="Dismiss notification"
                             onClick={() => setNotice(null)}
                         >
                             <X size={15} />
@@ -1398,22 +1395,22 @@ export default function StorefrontCustomizePage() {
                             id="customizer-restart-title"
                             className="mt-5 text-xl font-bold text-white"
                         >
-                            {t("Choose a new layout or theme?")}
+                            Choose a new layout or theme?
                         </h2>
 
                         <p className="mt-3 text-sm leading-6 text-slate-400">
-                            {t("This returns you to the setup studio. The new preset will replace the current draft content when setup is completed. Products, customers and orders remain untouched.")}
+                            This returns you to the setup studio. The new preset will replace the current draft content when setup is completed. Products, customers and orders remain untouched.
                         </p>
 
                         {dirty && (
                             <p className="mt-3 rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-sm leading-6 text-amber-200">
-                                {t("You have unsaved customizer changes. They will not be kept.")}
+                                You have unsaved customizer changes. They will not be kept.
                             </p>
                         )}
 
                         {published && (
                             <p className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 text-sm leading-6 text-emerald-200">
-                                {t("The currently published storefront stays online until you publish the new design.")}
+                                The currently published storefront stays online until you publish the new design.
                             </p>
                         )}
 
@@ -1424,7 +1421,7 @@ export default function StorefrontCustomizePage() {
                                 onClick={() => setRestartOpen(false)}
                                 className="min-h-11 rounded-xl border border-slate-700 px-5 text-sm font-semibold text-slate-300 transition hover:bg-slate-800 disabled:opacity-50"
                             >
-                                {t("Stay in customizer")}
+                                Stay in customizer
                             </button>
 
                             <button
@@ -1438,7 +1435,7 @@ export default function StorefrontCustomizePage() {
                                 ) : (
                                     <RotateCcw size={17} />
                                 )}
-                                {t("Open setup studio")}
+                                Open setup studio
                             </button>
                         </div>
                     </div>

@@ -378,30 +378,6 @@
     gap: 4px;
 }
 
-.sf-language-switcher {
-    display: grid;
-    width: 40px;
-    height: 40px;
-    min-height: 40px;
-    place-items: center;
-    padding: 0;
-    border: 1px solid var(--sf-border);
-    border-radius: 999px;
-    background: var(--sf-elevated);
-    color: var(--sf-text);
-    cursor: pointer;
-    transition: border-color 160ms ease, background 160ms ease;
-}
-
-.sf-language-switcher span {
-    display: none;
-}
-
-.sf-language-switcher:hover {
-    border-color: color-mix(in srgb, var(--sf-primary) 55%, var(--sf-border));
-    background: var(--sf-surface);
-}
-
 .sf-cart-button {
     display: inline-flex;
     min-height: 42px;
@@ -3013,12 +2989,6 @@
     unicode-bidi: isolate;
 }
 
-[dir="rtl"] .sf-order-summary dd,
-[dir="rtl"] .sf-order-item > strong {
-    direction: ltr;
-    text-align: left;
-}
-
 .sf-payment-breakdown {
     display: grid;
     gap: 14px;
@@ -3097,27 +3067,6 @@
     direction: ltr;
     unicode-bidi: isolate;
     font-variant-numeric: tabular-nums;
-}
-
-[dir="rtl"] .sf-payment-breakdown__amount {
-    text-align: left;
-}
-
-[dir="rtl"] .sf-payment-breakdown__row,
-[dir="rtl"] .sf-payment-breakdown__heading {
-    text-align: right;
-}
-
-[dir="rtl"] .sf-payment-breakdown__row {
-    direction: rtl;
-}
-
-[dir="rtl"] .sf-payment-breakdown__row > span {
-    min-width: 0;
-}
-
-[dir="rtl"] .sf-payment-breakdown__row small {
-    unicode-bidi: plaintext;
 }
 
 .sf-order-security {
@@ -3305,7 +3254,6 @@
 .sf-editable-region--selected > .sf-editable-region__label {
     display: inline-flex;
 }
-
 
 /* ---------------------------------------------------------
    Layout-preset personality across every storefront page
@@ -3536,8 +3484,6 @@
 .sf-layout--product-focused .sf-product-info {
     border-top: 3px solid var(--sf-primary);
 }
-
-
 
 .sf-layout--brand-focused .sf-checkout-page {
     background:
@@ -3998,7 +3944,6 @@
     background: rgb(244 63 94);
     box-shadow: 0 0 0 5px rgb(244 63 94 / 0.12);
 }
-
 
 /* Persistent guest cart additions. */
 .sf-cart-drawer__item {
@@ -5353,7 +5298,6 @@
     outline: 3px solid color-mix(in srgb, #22c55e 38%, transparent);
     outline-offset: 3px;
 }
-
 
 .sf-whatsapp-target {
     width: 100%;

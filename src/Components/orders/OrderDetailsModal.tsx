@@ -19,7 +19,6 @@ import {
     XCircle,
 } from "lucide-react";
 
-import { useI18n } from "../../i18n/I18nProvider";
 import { ApiError } from "../../services/apiClient";
 import {
     getErpNextOrderSync,
@@ -85,7 +84,6 @@ export default function OrderDetailsModal({
     onClose,
 }: OrderDetailsModalProps) {
     const { getToken } = useAuth();
-    const { locale, t } = useI18n();
     const [erpSync, setErpSync] = useState<ErpNextOrderSync | null>(null);
     const [erpSyncLoading, setErpSyncLoading] = useState(true);
     const [erpSyncRetrying, setErpSyncRetrying] = useState(false);
@@ -124,12 +122,12 @@ export default function OrderDetailsModal({
                 setErpSync(null);
                 setErpSyncNotLinked(true);
             } else {
-                setErpSyncError(exception instanceof Error ? exception.message : t("Could not load ERPNext synchronization status."));
+                setErpSyncError(exception instanceof Error ? exception.message : "Could not load ERPNext synchronization status.");
             }
         } finally {
             setErpSyncLoading(false);
         }
-    }, [getToken, merchantId, order.id, t]);
+    }, [getToken, merchantId, order.id]);
 
     useEffect(() => {
         void loadErpSync();
@@ -159,7 +157,7 @@ export default function OrderDetailsModal({
             .catch(() => {
                 if (!cancelled) {
                     setPaymentSettingsError(
-                        t("Could not load the bank details."),
+                        "Could not load the bank details.",
                     );
                 }
             })
@@ -172,7 +170,7 @@ export default function OrderDetailsModal({
         return () => {
             cancelled = true;
         };
-    }, [getToken, merchantId, order.paymentMethod, t]);
+    }, [getToken, merchantId, order.paymentMethod]);
 
     useEffect(() => {
         let cancelled = false;
@@ -197,7 +195,7 @@ export default function OrderDetailsModal({
             })
             .catch(() => {
                 if (!cancelled) {
-                    setPaymentProofError(t("Could not load the payment proof."));
+                    setPaymentProofError("Could not load the payment proof.");
                 }
             })
             .finally(() => {
@@ -210,7 +208,7 @@ export default function OrderDetailsModal({
             cancelled = true;
             if (objectUrl) URL.revokeObjectURL(objectUrl);
         };
-    }, [getToken, merchantId, order.id, order.paymentMethod, order.paymentProofAvailable, t]);
+    }, [getToken, merchantId, order.id, order.paymentMethod, order.paymentProofAvailable]);
 
     async function refreshPaymentProof() {
         if (order.paymentMethod !== "BankTransfer" || paymentProofLoading) {
@@ -229,8 +227,8 @@ export default function OrderDetailsModal({
         } catch (exception) {
             setPaymentProofError(
                 exception instanceof ApiError && exception.status === 400
-                    ? t("The customer has not uploaded a payment proof yet.")
-                    : t("Could not load the payment proof."),
+                    ? "The customer has not uploaded a payment proof yet."
+                    : "Could not load the payment proof.",
             );
         } finally {
             setPaymentProofLoading(false);
@@ -243,16 +241,16 @@ export default function OrderDetailsModal({
         }
 
         const lines = [
-            `${t("Bank name")}: ${paymentSettings.bankName ?? "-"}`,
-            `${t("Account holder name")}: ${paymentSettings.accountHolderName ?? "-"}`,
+            `Bank name: ${paymentSettings.bankName ?? "-"}`,
+            `Account holder name: ${paymentSettings.accountHolderName ?? "-"}`,
             paymentSettings.accountNumber
-                ? `${t("Account number")}: ${paymentSettings.accountNumber}`
+                ? `Account number: ${paymentSettings.accountNumber}`
                 : null,
             paymentSettings.iban
                 ? `IBAN: ${paymentSettings.iban}`
                 : null,
-            `${t("Amount")}: ${formatCurrency(order.amountDueNow)}`,
-            `${t("Order")}: ${formatOrderNumber(order.id)}`,
+            `Amount: ${formatCurrency(order.amountDueNow)}`,
+            `Order: ${formatOrderNumber(order.id)}`,
         ].filter((line): line is string => Boolean(line));
 
         try {
@@ -274,7 +272,7 @@ export default function OrderDetailsModal({
             window.setTimeout(() => setBankDetailsCopied(false), 2_000);
         } catch {
             setPaymentSettingsError(
-                t("Bank details could not be copied."),
+                "Bank details could not be copied.",
             );
         }
     }
@@ -286,15 +284,15 @@ export default function OrderDetailsModal({
             setErpSync(await retryErpNextOrderSync(getToken, merchantId, order.id));
             setErpSyncNotLinked(false);
         } catch (exception) {
-            setErpSyncError(exception instanceof Error ? exception.message : t("Could not retry ERPNext synchronization."));
+            setErpSyncError(exception instanceof Error ? exception.message : "Could not retry ERPNext synchronization.");
         } finally {
             setErpSyncRetrying(false);
         }
     }
 
     function formatErpSyncDate(value: string | null): string {
-        if (!value) return t("Not yet");
-        return new Intl.DateTimeFormat(locale === "ar" ? "ar-LY-u-nu-latn" : "en-US", {
+        if (!value) return "Not yet";
+        return new Intl.DateTimeFormat("en-US", {
             dateStyle: "medium",
             timeStyle: "short",
         }).format(new Date(value));
@@ -427,12 +425,11 @@ export default function OrderDetailsModal({
                 destinationAddress: order.destinationAddress,
                 notes: order.notes,
             },
-            locale,
         );
 
         if (!opened) {
             window.alert(
-                t("Allow pop-ups to print or save the receipt."),
+                "Allow pop-ups to print or save the receipt.",
             );
         }
     }
@@ -471,7 +468,7 @@ export default function OrderDetailsModal({
                         >
                             <Printer size={16} />
                             <span className="hidden sm:inline">
-                                {t("Print / Save PDF")}
+                                Print / Save PDF
                             </span>
                         </button>
                         <button
@@ -627,11 +624,11 @@ export default function OrderDetailsModal({
 
                                 <div>
                                     <p className="text-xs text-slate-500">
-                                        {t("Payment method")}
+                                        Payment method
                                     </p>
 
                                     <p className="mt-1 text-sm font-medium text-white">
-                                        {t(order.paymentMethod)}
+                                        {order.paymentMethod}
                                     </p>
                                 </div>
                             </div>
@@ -687,7 +684,7 @@ export default function OrderDetailsModal({
                                             }}
                                             className="pointer-events-auto cursor-pointer rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-300 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-50"
                                         >
-                                            {t("Cancel order")}
+                                            Cancel order
                                         </button>
                                     )}
                                 </div>
@@ -791,7 +788,7 @@ export default function OrderDetailsModal({
                                                     }
                                                     title={
                                                         hasDigitalItems && !order.paymentProofAvailable
-                                                            ? t("A payment proof is required before approving a digital bank-transfer order.")
+                                                            ? "A payment proof is required before approving a digital bank-transfer order."
                                                             : undefined
                                                     }
                                                     onClick={() => {
@@ -800,7 +797,7 @@ export default function OrderDetailsModal({
                                                     className="pointer-events-auto inline-flex cursor-pointer items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-50"
                                                 >
                                                     <CheckCircle2 size={15} />
-                                                    {t("Confirm payment received")}
+                                                    Confirm payment received
                                                 </button>
 
                                                 {order.paymentStatus === "AwaitingReview" && (
@@ -813,7 +810,7 @@ export default function OrderDetailsModal({
                                                         className="pointer-events-auto inline-flex cursor-pointer items-center gap-2 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-300 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-50"
                                                     >
                                                         <XCircle size={15} />
-                                                        {t("Mark payment not received")}
+                                                        Mark payment not received
                                                     </button>
                                                 )}
                                             </>
@@ -822,7 +819,7 @@ export default function OrderDetailsModal({
                                     {order.paymentMethod === "BankTransfer" &&
                                         order.paymentStatus === "AwaitingReview" && (
                                             <p className="w-full text-sm leading-6 text-amber-300">
-                                                {t("Verify the transfer in the merchant bank account before confirming payment.")}
+                                                Verify the transfer in the merchant bank account before confirming payment.
                                             </p>
                                         )}
 
@@ -831,20 +828,20 @@ export default function OrderDetailsModal({
                                         !paymentProofPresent &&
                                         order.paymentStatus !== "Paid" && (
                                             <p className="w-full rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-sm leading-6 text-amber-200">
-                                                {t("A payment proof is required before approving a digital bank-transfer order.")}
+                                                A payment proof is required before approving a digital bank-transfer order.
                                             </p>
                                         )}
 
                                     {order.paymentMethod === "BankTransfer" &&
                                         order.paymentStatus === "Failed" && (
                                             <p className="w-full text-sm leading-6 text-rose-300">
-                                                {t("Payment was marked as not received. You can confirm it later after checking the bank account.")}
+                                                Payment was marked as not received. You can confirm it later after checking the bank account.
                                             </p>
                                         )}
 
                                     {order.paymentMethod === "EzonePay" && (
                                         <p className="w-full text-sm leading-6 text-cyan-300">
-                                            {t("Ezone Pay controls this payment status through signed provider webhooks. Manual payment changes are disabled.")}
+                                            Ezone Pay controls this payment status through signed provider webhooks. Manual payment changes are disabled.
                                         </p>
                                     )}
 
@@ -888,10 +885,10 @@ export default function OrderDetailsModal({
                                     <Landmark size={19} className="text-cyan-300" />
                                     <div>
                                         <h3 className="font-semibold text-white">
-                                            {t("Bank transfer details")}
+                                            Bank transfer details
                                         </h3>
                                         <p className="mt-0.5 text-xs text-slate-500">
-                                            {t("The customer receives these details at checkout. Confirm the transfer in the bank account before preparing delivery.")}
+                                            The customer receives these details at checkout. Confirm the transfer in the bank account before preparing delivery.
                                         </p>
                                     </div>
                                 </div>
@@ -906,8 +903,8 @@ export default function OrderDetailsModal({
                                 >
                                     <Copy size={15} />
                                     {bankDetailsCopied
-                                        ? t("Bank details copied")
-                                        : t("Copy all bank details")}
+                                        ? "Bank details copied"
+                                        : "Copy all bank details"}
                                 </button>
                             </div>
 
@@ -915,7 +912,7 @@ export default function OrderDetailsModal({
                                 {paymentSettingsLoading ? (
                                     <div className="flex min-h-32 items-center justify-center gap-2 rounded-2xl border border-slate-800 bg-slate-950/50 text-sm text-slate-500">
                                         <LoaderCircle size={18} className="animate-spin" />
-                                        {t("Loading bank details...")}
+                                        Loading bank details...
                                     </div>
                                 ) : paymentSettingsError ? (
                                     <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
@@ -925,25 +922,25 @@ export default function OrderDetailsModal({
                                     <>
                                         <div className="mb-4 rounded-xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm leading-6 text-amber-200">
                                             {hasDigitalItems
-                                                ? t("Digital bank-transfer orders require a payment proof. Review the image below and verify the transfer in your bank account before approving payment.")
-                                                : t("Verify the transfer in the merchant bank account before confirming payment.")}
+                                                ? "Digital bank-transfer orders require a payment proof. Review the image below and verify the transfer in your bank account before approving payment."
+                                                : "Verify the transfer in the merchant bank account before confirming payment."}
                                         </div>
                                         <dl className="grid gap-3 sm:grid-cols-2">
                                             <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-                                                <dt className="text-xs text-slate-500">{t("Bank name")}</dt>
+                                                <dt className="text-xs text-slate-500">Bank name</dt>
                                                 <dd className="mt-1 font-semibold text-white">
-                                                    {paymentSettings.bankName ?? t("Not provided")}
+                                                    {paymentSettings.bankName ?? "Not provided"}
                                                 </dd>
                                             </div>
                                             <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-                                                <dt className="text-xs text-slate-500">{t("Account holder name")}</dt>
+                                                <dt className="text-xs text-slate-500">Account holder name</dt>
                                                 <dd className="mt-1 font-semibold text-white">
-                                                    {paymentSettings.accountHolderName ?? t("Not provided")}
+                                                    {paymentSettings.accountHolderName ?? "Not provided"}
                                                 </dd>
                                             </div>
                                             {paymentSettings.accountNumber && (
                                                 <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-                                                    <dt className="text-xs text-slate-500">{t("Account number")}</dt>
+                                                    <dt className="text-xs text-slate-500">Account number</dt>
                                                     <dd className="mt-1 break-all font-semibold text-white" dir="ltr">
                                                         {paymentSettings.accountNumber}
                                                     </dd>
@@ -958,7 +955,7 @@ export default function OrderDetailsModal({
                                                 </div>
                                             )}
                                             <div className="rounded-xl border border-violet-500/20 bg-violet-500/10 p-4 sm:col-span-2">
-                                                <dt className="text-xs text-violet-300">{t("Expected transfer amount")}</dt>
+                                                <dt className="text-xs text-violet-300">Expected transfer amount</dt>
                                                 <dd className="mt-1 text-xl font-bold text-white">
                                                     {formatCurrency(order.amountDueNow)}
                                                 </dd>
@@ -967,7 +964,7 @@ export default function OrderDetailsModal({
                                     </>
                                 ) : (
                                     <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
-                                        {t("Bank transfer details are not currently configured.")}
+                                        Bank transfer details are not currently configured.
                                     </div>
                                 )}
                             </div>
@@ -976,11 +973,11 @@ export default function OrderDetailsModal({
                                 <div className="mb-4 flex items-center gap-3">
                                     <ImageIcon size={19} className="text-violet-300" />
                                     <div>
-                                        <h3 className="font-semibold text-white">{t("Customer payment proof")}</h3>
+                                        <h3 className="font-semibold text-white">Customer payment proof</h3>
                                         <p className="mt-0.5 text-xs text-slate-500">
                                             {hasDigitalItems
-                                                ? t("Required for digital bank-transfer orders before payment can be approved.")
-                                                : t("Optional evidence supplied by the customer for this bank transfer.")}
+                                                ? "Required for digital bank-transfer orders before payment can be approved."
+                                                : "Optional evidence supplied by the customer for this bank transfer."}
                                         </p>
                                     </div>
                                 </div>
@@ -988,7 +985,7 @@ export default function OrderDetailsModal({
                                 {paymentProofLoading ? (
                                     <div className="flex min-h-48 items-center justify-center gap-2 rounded-xl border border-slate-800 bg-slate-950/50 text-sm text-slate-500">
                                         <LoaderCircle size={18} className="animate-spin" />
-                                        {t("Loading payment proof...")}
+                                        Loading payment proof...
                                     </div>
                                 ) : paymentProofError ? (
                                     <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
@@ -1003,12 +1000,12 @@ export default function OrderDetailsModal({
                                     >
                                         <img
                                             src={paymentProofUrl}
-                                            alt={t("Customer payment proof")}
+                                            alt="Customer payment proof"
                                             className="max-h-[520px] w-full object-contain transition group-hover:opacity-95"
                                         />
                                         <div className="flex items-center justify-between gap-3 border-t border-slate-800 px-4 py-3 text-xs text-slate-400">
-                                            <span className="truncate">{order.paymentProofFileName ?? t("Payment proof")}</span>
-                                            <span>{t("Open full image")}</span>
+                                            <span className="truncate">{order.paymentProofFileName ?? "Payment proof"}</span>
+                                            <span>Open full image</span>
                                         </div>
                                     </a>
                                 ) : (
@@ -1020,8 +1017,8 @@ export default function OrderDetailsModal({
                                     ].join(" ")}>
                                         <p>
                                             {hasDigitalItems
-                                                ? t("The customer has not uploaded a payment proof yet. Payment approval is disabled until one is submitted.")
-                                                : t("No payment proof was uploaded for this order.")}
+                                                ? "The customer has not uploaded a payment proof yet. Payment approval is disabled until one is submitted."
+                                                : "No payment proof was uploaded for this order."}
                                         </p>
                                         <button
                                             type="button"
@@ -1030,7 +1027,7 @@ export default function OrderDetailsModal({
                                             className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-700 bg-slate-950/35 px-3 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 disabled:opacity-50"
                                         >
                                             <RefreshCw size={14} className={paymentProofLoading ? "animate-spin" : ""} />
-                                            {t("Refresh payment proof")}
+                                            Refresh payment proof
                                         </button>
                                     </div>
                                 )}
@@ -1043,8 +1040,8 @@ export default function OrderDetailsModal({
                             <div className="flex items-center gap-3">
                                 <ServerCog size={19} className="text-violet-300" />
                                 <div>
-                                    <h3 className="font-semibold text-white">{t("ERPNext synchronization")}</h3>
-                                    <p className="mt-0.5 text-xs text-slate-500">{t("Track the accounting and fulfillment documents created for this order.")}</p>
+                                    <h3 className="font-semibold text-white">ERPNext synchronization</h3>
+                                    <p className="mt-0.5 text-xs text-slate-500">Track the accounting and fulfillment documents created for this order.</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
@@ -1056,7 +1053,7 @@ export default function OrderDetailsModal({
                                             : erpSync.status === "Failed"
                                               ? "border-rose-500/20 bg-rose-500/10 text-rose-300"
                                               : "border-amber-500/20 bg-amber-500/10 text-amber-300",
-                                    ].join(" ")}>{t(erpSync.status)}</span>
+                                    ].join(" ")}>{erpSync.status}</span>
                                 )}
                                 <button
                                     type="button"
@@ -1065,7 +1062,7 @@ export default function OrderDetailsModal({
                                     className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-slate-700 px-3 text-xs font-semibold text-slate-300 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     <RefreshCw size={14} className={(erpSyncLoading || erpSyncRetrying) ? "animate-spin" : ""} />
-                                    {t(erpSync?.status === "Failed" ? "Retry sync" : "Refresh")}
+                                    {erpSync?.status === "Failed" ? "Retry sync" : "Refresh"}
                                 </button>
                             </div>
                         </div>
@@ -1073,10 +1070,10 @@ export default function OrderDetailsModal({
                         {erpSyncLoading && !erpSync ? (
                             <div className="flex items-center gap-2 px-5 py-5 text-sm text-slate-500">
                                 <LoaderCircle size={16} className="animate-spin" />
-                                {t("Loading ERPNext synchronization...")}
+                                Loading ERPNext synchronization...
                             </div>
                         ) : erpSyncNotLinked ? (
-                            <p className="px-5 py-5 text-sm text-slate-500">{t("This order is not linked to ERPNext.")}</p>
+                            <p className="px-5 py-5 text-sm text-slate-500">This order is not linked to ERPNext.</p>
                         ) : erpSync ? (
                             <div className="p-5">
                                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -1087,13 +1084,13 @@ export default function OrderDetailsModal({
                                         ["Payment entry", erpSync.remotePaymentEntryName],
                                     ] satisfies Array<[string, string | null]>).map(([label, value]) => (
                                         <div key={label} className="min-w-0 rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-                                            <p className="text-xs text-slate-500">{t(label)}</p>
-                                            <p className="mt-1 truncate text-sm font-medium text-white" title={value ?? undefined}>{value ?? t("Not yet")}</p>
+                                            <p className="text-xs text-slate-500">{label}</p>
+                                            <p className="mt-1 truncate text-sm font-medium text-white" title={value ?? undefined}>{value ?? "Not yet"}</p>
                                         </div>
                                     ))}
                                 </div>
                                 <p className="mt-3 text-xs text-slate-500">
-                                    {t("Last synchronized")}: {formatErpSyncDate(erpSync.lastSyncedAt)}
+                                    Last synchronized: {formatErpSyncDate(erpSync.lastSyncedAt)}
                                 </p>
                                 {(erpSync.errorMessage || erpSyncError) && (
                                     <div className="mt-3 rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
@@ -1288,17 +1285,13 @@ export default function OrderDetailsModal({
                                     id="cancel-order-title"
                                     className="font-semibold text-white"
                                 >
-                                    {t("Cancel this order?")}
+                                    Cancel this order?
                                 </h3>
 
                                 <p className="mt-2 text-sm leading-6 text-slate-400">
                                     {hasCreatedDarbShipment
-                                        ? t(
-                                              "The Darb shipment will be cancelled first. After Darb confirms the cancellation, the local order will be cancelled and its product quantities returned to stock.",
-                                          )
-                                        : t(
-                                              "The order will be cancelled and its product quantities returned to stock. This action cannot be undone.",
-                                          )}
+                                        ? "The Darb shipment will be cancelled first. After Darb confirms the cancellation, the local order will be cancelled and its product quantities returned to stock."
+                                        : "The order will be cancelled and its product quantities returned to stock. This action cannot be undone."}
                                 </p>
                             </div>
                         </div>
@@ -1318,7 +1311,7 @@ export default function OrderDetailsModal({
                                 }}
                                 className="cursor-pointer rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                {t("Keep order")}
+                                Keep order
                             </button>
 
                             <button
@@ -1336,7 +1329,7 @@ export default function OrderDetailsModal({
                                     />
                                 )}
 
-                                {t("Yes, cancel order")}
+                                Yes, cancel order
                             </button>
                         </div>
                     </div>

@@ -11,7 +11,7 @@ import {
 
 import {
     ChevronDown,
-    Languages,
+
     LogOut,
     Menu,
     Search,
@@ -28,10 +28,6 @@ import {
     useCurrentUser,
 } from "../../../Context/CurrentUserContext";
 
-import {
-    useI18n,
-} from "../../../i18n/I18nProvider";
-
 interface DashboardHeaderProps {
     title: string;
     subtitle?: string;
@@ -43,10 +39,6 @@ export default function DashboardHeader({
     subtitle,
     onOpenSidebar,
 }: DashboardHeaderProps) {
-    const {
-        locale,
-        toggleLocale,
-    } = useI18n();
 
     const {
         user: clerkUser,
@@ -168,30 +160,6 @@ export default function DashboardHeader({
                 </div>
 
                 <NotificationBell />
-
-                <button
-                    type="button"
-                    onClick={toggleLocale}
-                    aria-label={
-                        locale === "ar"
-                            ? "التبديل إلى الإنجليزية"
-                            : "Switch to Arabic"
-                    }
-                    title={
-                        locale === "ar"
-                            ? "التبديل إلى الإنجليزية"
-                            : "Switch to Arabic"
-                    }
-                    data-no-translate
-                    className="flex h-10 items-center gap-2 rounded-xl border border-white/15 bg-[#07131F] px-3 text-xs font-semibold text-slate-200 transition hover:border-[#D98A16] hover:bg-white/[0.06]"
-                >
-                    <Languages size={17} />
-                    <span className="hidden sm:inline">
-                        {locale === "ar"
-                            ? "EN"
-                            : "العربية"}
-                    </span>
-                </button>
 
                 <div
                     ref={profileMenuRef}

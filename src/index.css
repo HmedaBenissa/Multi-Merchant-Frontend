@@ -35,60 +35,6 @@ body {
     margin: 0;
 }
 
-html[lang="ar"] body {
-    font-family: Tahoma, "Segoe UI", Arial, sans-serif;
-}
-
-html[dir="rtl"] .app-sidebar {
-    right: 0;
-    left: auto;
-    border-right-width: 0;
-    border-left: 1px solid rgb(30 41 59);
-}
-
-@media (min-width: 1024px) {
-    html[dir="rtl"] .app-layout-shell {
-        padding-left: 0;
-    }
-
-    html[dir="rtl"] .app-layout-shell[data-sidebar-collapsed="true"] {
-        padding-right: 5rem;
-    }
-
-    html[dir="rtl"] .app-layout-shell[data-sidebar-collapsed="false"] {
-        padding-right: 18rem;
-    }
-}
-
-@media (max-width: 1023px) {
-    html[dir="rtl"] .app-sidebar[data-open="false"] {
-        transform: translateX(100%);
-    }
-
-    html[dir="rtl"] .app-sidebar[data-open="true"] {
-        transform: translateX(0);
-    }
-}
-
-html[dir="rtl"] input,
-html[dir="rtl"] textarea,
-html[dir="rtl"] select {
-    text-align: right;
-}
-
-html[dir="rtl"] input[type="email"],
-html[dir="rtl"] input[type="url"],
-html[dir="rtl"] input[type="tel"],
-html[dir="rtl"] input[inputmode="decimal"],
-html[dir="rtl"] input[inputmode="numeric"] {
-    direction: ltr;
-    text-align: right;
-}
-
-html[dir="rtl"] [data-no-translate] {
-    direction: ltr;
-}
-
 .data-table th,
 .data-table td {
     box-sizing: border-box;

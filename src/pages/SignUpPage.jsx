@@ -1,12 +1,10 @@
 import { SignUp } from "@clerk/react";
 
 import smartMasarLogo from "../assets/brand/smartmasar-logo-navy.png";
-import LanguageSwitcher from "../Components/LanguageSwitcher";
 
 export default function SignUpPage() {
     return (
         <main className="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-[#F4F6F7] px-5 pb-10 pt-24 sm:py-10">
-            <LanguageSwitcher className="absolute end-5 top-5 z-20 !border-[#0B1F33] !bg-white !text-[#0B1F33] !shadow-none hover:!border-[#D98A16] hover:!bg-[#FFF8EA] hover:!text-[#0B1F33] sm:end-8 sm:top-8" />
 
             <div className="pointer-events-none absolute inset-x-0 top-0 h-3 bg-[#D98A16]" />
             <div className="pointer-events-none absolute bottom-0 end-0 h-[44%] w-[38%] border-s border-t border-[#0B1F33]/10" />

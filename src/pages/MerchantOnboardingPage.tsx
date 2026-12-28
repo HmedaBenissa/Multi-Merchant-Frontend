@@ -34,9 +34,6 @@ import {
     toLibyanInternationalPhone,
 } from "../utils/libyanPhone";
 
-import LanguageSwitcher
-    from "../Components/LanguageSwitcher";
-
 import {
     createMerchant,
     type Merchant,
@@ -535,7 +532,6 @@ export default function MerchantOnboardingPage() {
 
     return (
         <div className="relative min-h-screen bg-[#070a13] px-4 pb-8 pt-20 text-slate-100 sm:px-6 lg:px-8 lg:py-8">
-            <LanguageSwitcher className="absolute end-5 top-5 z-20 sm:end-8 sm:top-8" />
 
             <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl overflow-hidden rounded-3xl border border-slate-800 bg-[#0b0f1a] shadow-2xl lg:grid-cols-[340px_1fr]">
                 <aside className="border-b border-slate-800 bg-slate-950/50 p-6 sm:p-8 lg:border-b-0 lg:border-r">

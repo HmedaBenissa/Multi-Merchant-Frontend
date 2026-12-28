@@ -13,10 +13,6 @@ import type {
     StorefrontProduct,
 } from "../services/storefrontApi";
 
-import {
-    useI18n,
-} from "../i18n/I18nProvider";
-
 import type {
     StorefrontMode,
     StorefrontRuntimeValue,
@@ -207,9 +203,6 @@ export function StorefrontRuntimeProvider({
     children,
     onNavigate,
 }: StorefrontRuntimeProviderProps) {
-    const {
-        locale,
-    } = useI18n();
 
     const resolvedCurrency =
         currency?.trim().toUpperCase() ||
@@ -556,7 +549,6 @@ export function StorefrontRuntimeProvider({
             merchantSlug,
             merchantPhone,
             mode,
-            locale,
             overlayRoot,
             products: runtimeProducts,
             currency: resolvedCurrency,
@@ -588,7 +580,6 @@ export function StorefrontRuntimeProvider({
             merchantSlug,
             merchantPhone,
             mode,
-            locale,
             onNavigate,
             overlayRoot,
             removeFromCart,

@@ -11,7 +11,6 @@ import {
     useIntegrationStatuses,
     type IntegrationDefinition,
 } from "../Components/integrations/IntegrationsWorkspaceLayout";
-import { useI18n } from "../i18n/I18nProvider";
 
 function StatusBadge({
     state,
@@ -20,7 +19,6 @@ function StatusBadge({
     state: "connected" | "attention" | "disconnected" | "loading";
     label: string;
 }) {
-    const { t } = useI18n();
     const classes = {
         connected:
             "border-emerald-500/25 bg-emerald-500/10 text-emerald-300",
@@ -43,7 +41,7 @@ function StatusBadge({
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${classes}`}
         >
             {Icon && <Icon size={13} />}
-            {t(label)}
+            {label}
         </span>
     );
 }
@@ -53,7 +51,6 @@ function IntegrationCard({
 }: {
     integration: IntegrationDefinition;
 }) {
-    const { t } = useI18n();
     const { statuses } = useIntegrationStatuses();
     const status = statuses[integration.key];
     const Icon = integration.icon;
@@ -79,12 +76,12 @@ function IntegrationCard({
                             {integration.name}
                         </h3>
                         <p className="mt-1.5 max-w-md text-sm leading-6 text-slate-500">
-                            {t(integration.description)}
+                            {integration.description}
                         </p>
                     </div>
                     <ArrowRight
                         size={18}
-                        className="shrink-0 text-slate-600 transition group-hover:translate-x-1 group-hover:text-slate-300 rtl:rotate-180 rtl:group-hover:-translate-x-1"
+                        className="shrink-0 text-slate-600 transition group-hover:translate-x-1 group-hover:text-slate-300"
                     />
                 </div>
             </div>
@@ -93,7 +90,6 @@ function IntegrationCard({
 }
 
 export default function IntegrationsOverviewPage() {
-    const { t } = useI18n();
     const categories = [
         "Payments",
         "Shipping",
@@ -110,10 +106,10 @@ export default function IntegrationsOverviewPage() {
                     </div>
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight text-white">
-                            {t("Integrations")}
+                            Integrations
                         </h1>
                         <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-400">
-                            {t("Connect payments, delivery and business systems without crowding your daily workspace. Open an integration to manage its connection and settings.")}
+                            Connect payments, delivery and business systems without crowding your daily workspace. Open an integration to manage its connection and settings.
                         </p>
                     </div>
                 </div>
@@ -129,14 +125,14 @@ export default function IntegrationsOverviewPage() {
                         <div className="mb-3 flex items-center justify-between gap-3 px-1">
                             <div>
                                 <h2 className="text-sm font-bold text-white">
-                                    {t(category)}
+                                    {category}
                                 </h2>
                                 <p className="mt-1 text-xs text-slate-600">
                                     {category === "Payments"
-                                        ? t("Payment providers available to your storefront.")
+                                        ? "Payment providers available to your storefront."
                                         : category === "Shipping"
-                                          ? t("Delivery providers and fulfilment connections.")
-                                          : t("Systems used to manage products, inventory and operations.")}
+                                          ? "Delivery providers and fulfilment connections."
+                                          : "Systems used to manage products, inventory and operations."}
                                 </p>
                             </div>
                         </div>

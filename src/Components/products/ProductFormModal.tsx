@@ -23,10 +23,6 @@ import type {
 } from "../../services/productApi";
 
 import {
-    useI18n,
-} from "../../i18n/I18nProvider";
-
-import {
     processProductImage,
     PRODUCT_IMAGE_TARGET_HEIGHT,
     PRODUCT_IMAGE_TARGET_WIDTH,
@@ -80,7 +76,6 @@ interface ProductFormModalProps {
         colors: ProductColor[],
     ) => Promise<string[]>;
 }
-
 
 const MAX_PHYSICAL_PRODUCT_IMAGES = 10;
 const MAX_DIGITAL_PRODUCT_IMAGES = 2;
@@ -140,7 +135,6 @@ export default function ProductFormModal({
     onSubmit,
     onRemoveSavedImage,
 }: ProductFormModalProps) {
-    const { t } = useI18n();
 
     const existingCategoryKeys = new Set(
         categories.map((category) => category.trim().toLocaleLowerCase()),
@@ -482,8 +476,8 @@ export default function ProductFormModal({
         } catch (caughtError) {
             setValidationError(
                 caughtError instanceof Error
-                    ? t(caughtError.message)
-                    : t("Could not remove the product image."),
+                    ? caughtError.message
+                    : "Could not remove the product image.",
             );
         } finally {
             setRemovingImageUrl(null);
@@ -530,12 +524,12 @@ export default function ProductFormModal({
     const variantImages = [
         ...existingImages.map((url, index) => ({
             url,
-            label: t(`Product image ${index + 1}`) as string,
+            label: `Product image ${index + 1}` as string,
             previewUrl: url,
         })),
         ...pendingImages.map((image, index) => ({
             url: `${PENDING_COLOR_IMAGE_PREFIX}${image.id}`,
-            label: t(`New product image ${existingImages.length + index + 1}`) as string,
+            label: `New product image ${existingImages.length + index + 1}` as string,
             previewUrl: image.previewUrl,
         })),
     ];
@@ -620,14 +614,14 @@ export default function ProductFormModal({
 
         if (!normalizedDescription) {
             setValidationError(
-                String(t("Product description is required.")),
+                String("Product description is required."),
             );
             return;
         }
 
         if (normalizedDescription.length > 3000) {
             setValidationError(
-                String(t("Product description cannot exceed 3000 characters.")),
+                String("Product description cannot exceed 3000 characters."),
             );
             return;
         }
@@ -672,7 +666,7 @@ export default function ProductFormModal({
                     (color.unitCost !== null && (!Number.isFinite(color.unitCost) || color.unitCost < 0)),
             )) {
                 setValidationError(
-                    t("Each color needs a name, selling price, valid optional unit cost, and whole stock quantity."),
+                    "Each color needs a name, selling price, valid optional unit cost, and whole stock quantity.",
                 );
                 return;
             }
@@ -722,7 +716,7 @@ export default function ProductFormModal({
             return;
         }
         if (productType === "Digital" && replaceAvailableDigitalCodes && digitalCodes.length === 0) {
-            setValidationError(t("Add at least one replacement code."));
+            setValidationError("Add at least one replacement code.");
             return;
         }
 
@@ -830,14 +824,14 @@ export default function ProductFormModal({
                         <section className="rounded-2xl border border-slate-800 bg-slate-950/40 p-4 sm:p-5">
                             <div className="flex items-start justify-between gap-4">
                                 <div>
-                                    <h3 className="text-sm font-semibold text-white">{t("Product type")}</h3>
+                                    <h3 className="text-sm font-semibold text-white">Product type</h3>
                                     <p className="mt-1 text-xs leading-5 text-slate-500">
-                                        {t("Choose how this product is fulfilled. The type cannot be changed after creation.")}
+                                        Choose how this product is fulfilled. The type cannot be changed after creation.
                                     </p>
                                 </div>
                                 {mode === "edit" && (
                                     <span className="rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-medium text-slate-400">
-                                        {t("Locked")}
+                                        Locked
                                     </span>
                                 )}
                             </div>
@@ -856,12 +850,12 @@ export default function ProductFormModal({
                                         ].join(" ")}
                                     >
                                         <strong className="block text-sm text-white">
-                                            {type === "Physical" ? t("Physical product") : t("Digital product")}
+                                            {type === "Physical" ? "Physical product" : "Digital product"}
                                         </strong>
                                         <span className="mt-1 block text-xs leading-5 text-slate-500">
                                             {type === "Physical"
-                                                ? t("A product that is shipped or delivered to the customer.")
-                                                : t("A code or key delivered securely after payment is confirmed.")}
+                                                ? "A product that is shipped or delivered to the customer."
+                                                : "A code or key delivered securely after payment is confirmed."}
                                         </span>
                                     </button>
                                 ))}
@@ -892,10 +886,10 @@ export default function ProductFormModal({
                         <label className="block">
                             <div className="flex items-baseline justify-between gap-3">
                                 <span className="text-sm font-medium text-slate-300">
-                                    {t("Category")}
+                                    Category
                                 </span>
                                 <span className="text-xs text-slate-500">
-                                    {t("Optional")}
+                                    Optional
                                 </span>
                             </div>
 
@@ -907,7 +901,7 @@ export default function ProductFormModal({
                                     setCategoryName(event.target.value)
                                 }
                                 maxLength={80}
-                                placeholder={String(t("Select or type a new category"))}
+                                placeholder={String("Select or type a new category")}
                                 className="mt-2 h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 text-sm text-white outline-none placeholder:text-slate-600 focus:border-violet-500"
                             />
                             <datalist id="product-category-options">
@@ -919,7 +913,7 @@ export default function ProductFormModal({
                             {categories.length > 0 && (
                                 <div className="mt-3">
                                     <p className="text-xs font-medium text-slate-400">
-                                        {t("Your categories")}
+                                        Your categories
                                     </p>
                                     <div className="mt-2 flex flex-wrap gap-2">
                                         {categories.map((category) => (
@@ -944,7 +938,7 @@ export default function ProductFormModal({
                             {visibleSuggestions.length > 0 && (
                                 <div className="mt-3">
                                     <p className="text-xs font-medium text-slate-400">
-                                        {t("Suggested for your store")}
+                                        Suggested for your store
                                     </p>
                                     <div className="mt-2 flex flex-wrap gap-2">
                                         {visibleSuggestions.map((category) => (
@@ -962,7 +956,7 @@ export default function ProductFormModal({
                             )}
 
                             <p className="mt-3 text-xs leading-5 text-slate-500">
-                                {t("Pick a suggestion, choose one of your categories, or create your own. It is saved when this product is saved.")}
+                                Pick a suggestion, choose one of your categories, or create your own. It is saved when this product is saved.
                             </p>
                         </label>
 
@@ -993,18 +987,17 @@ export default function ProductFormModal({
                             />
                         </label>
 
-
                         <section className="rounded-2xl border border-slate-800 bg-slate-950/40 p-4">
                             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                                 <div>
                                     <h3 className="text-sm font-medium text-slate-300">
-                                        {t("Product images")}
+                                        Product images
                                     </h3>
 
                                     <p className="mt-1 text-xs leading-5 text-slate-500">
                                         {productType === "Digital"
-                                            ? t("Add up to 2 images. The first image is used in product cards and tables.")
-                                            : t("Add up to 10 images. The first image is used in product cards and tables.")}
+                                            ? "Add up to 2 images. The first image is used in product cards and tables."
+                                            : "Add up to 10 images. The first image is used in product cards and tables."}
                                     </p>
                                 </div>
 
@@ -1129,7 +1122,7 @@ export default function ProductFormModal({
                                                     <div className="flex items-center justify-end border-t border-slate-800 p-2">
                                                         <button
                                                             type="button"
-                                                            title={t("Remove saved image")}
+                                                            title="Remove saved image"
                                                             disabled={
                                                                 saving ||
                                                                 processingImages ||
@@ -1142,8 +1135,8 @@ export default function ProductFormModal({
                                                         >
                                                             <Trash2 size={15} />
                                                             {removingImageUrl === imageUrl
-                                                                ? t("Removing...")
-                                                                : t("Remove")}
+                                                                ? "Removing..."
+                                                                : "Remove"}
                                                         </button>
                                                     </div>
                                                 )}
@@ -1282,7 +1275,7 @@ export default function ProductFormModal({
                                 existingImages.length >
                                     0 && (
                                     <p className="mt-3 text-xs leading-5 text-slate-600">
-                                        {t("Remove a saved image to replace it. The first remaining image becomes the primary image.")}
+                                        Remove a saved image to replace it. The first remaining image becomes the primary image.
                                     </p>
                                 )}
                         </section>
@@ -1291,7 +1284,7 @@ export default function ProductFormModal({
                         <div className="grid gap-5 sm:grid-cols-2">
                             <label className="block">
                                 <span className="text-sm font-medium text-slate-300">
-                                    {t("Selling price")}
+                                    Selling price
                                 </span>
 
                                 <div className="relative mt-2">
@@ -1328,7 +1321,7 @@ export default function ProductFormModal({
 
                             <label className="block">
                                 <span className="text-sm font-medium text-slate-300">
-                                    {t("Unit cost")}
+                                    Unit cost
                                 </span>
 
                                 <div className="relative mt-2">
@@ -1416,10 +1409,10 @@ export default function ProductFormModal({
                             <section className="rounded-2xl border border-violet-500/25 bg-violet-500/5 p-4 sm:p-5">
                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                     <div>
-                                        <h3 className="text-sm font-semibold text-white">{t("Variant pricing")}</h3>
-                                        <p className="mt-1 text-xs leading-5 text-slate-400">{t("Set the selling price and unit cost on each color below. Customers will see the matching price when they select a color.")}</p>
+                                        <h3 className="text-sm font-semibold text-white">Variant pricing</h3>
+                                        <p className="mt-1 text-xs leading-5 text-slate-400">Set the selling price and unit cost on each color below. Customers will see the matching price when they select a color.</p>
                                     </div>
-                                    {variantPriceRange && <strong className="rounded-lg bg-slate-950/70 px-3 py-2 text-sm text-violet-200">{t("Price range")}: {formatCurrency(variantPriceRange.minimum, currencyCode)}{variantPriceRange.minimum !== variantPriceRange.maximum ? ` – ${formatCurrency(variantPriceRange.maximum, currencyCode)}` : ""}</strong>}
+                                    {variantPriceRange && <strong className="rounded-lg bg-slate-950/70 px-3 py-2 text-sm text-violet-200">Price range: {formatCurrency(variantPriceRange.minimum, currencyCode)}{variantPriceRange.minimum !== variantPriceRange.maximum ? ` – ${formatCurrency(variantPriceRange.maximum, currencyCode)}` : ""}</strong>}
                                 </div>
                             </section>
                         )}
@@ -1429,8 +1422,8 @@ export default function ProductFormModal({
                         <label className="block">
                             <span className="text-sm font-medium text-slate-300">
                                 {colors.length > 0
-                                    ? t("Total color stock")
-                                    : t("Stock quantity")}
+                                    ? "Total color stock"
+                                    : "Stock quantity"}
                             </span>
 
                             <input
@@ -1456,24 +1449,24 @@ export default function ProductFormModal({
                         <section className="rounded-2xl border border-slate-800 bg-slate-950/40 p-4 sm:p-5">
                             <div className="flex items-center justify-between gap-3">
                                 <div>
-                                    <h3 className="text-sm font-semibold text-white">{t("Colors")}</h3>
-                                    <p className="mt-1 text-xs leading-5 text-slate-500">{t("Each color is a sellable variant with its own price, unit cost, stock and gallery. Add product images above, then assign one or more images to each color.")}</p>
+                                    <h3 className="text-sm font-semibold text-white">Colors</h3>
+                                    <p className="mt-1 text-xs leading-5 text-slate-500">Each color is a sellable variant with its own price, unit cost, stock and gallery. Add product images above, then assign one or more images to each color.</p>
                                 </div>
-                                <button type="button" onClick={() => setColors((current) => current.length >= 20 ? current : [...current, { name: "", hex: nextColorKey(current), sku: null, imageUrls: [], price: Number(price) || 0, unitCost: unitCost.trim() === "" ? null : Number(unitCost) || 0, stockQuantity: 0 }])} className="rounded-lg border border-violet-500/50 px-3 py-2 text-xs font-semibold text-violet-200">{t("Add color")}</button>
+                                <button type="button" onClick={() => setColors((current) => current.length >= 20 ? current : [...current, { name: "", hex: nextColorKey(current), sku: null, imageUrls: [], price: Number(price) || 0, unitCost: unitCost.trim() === "" ? null : Number(unitCost) || 0, stockQuantity: 0 }])} className="rounded-lg border border-violet-500/50 px-3 py-2 text-xs font-semibold text-violet-200">Add color</button>
                             </div>
                             <div className="mt-4 space-y-3">
                                 {colors.map((color, index) => (
                                     <div key={`${color.hex}-${index}`} className="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
                                         <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_120px_120px_120px_110px_auto]">
-                                            <label className="block"><span className="mb-1 block text-[11px] font-medium text-slate-400">{t("Color name")}</span><input value={color.name} onChange={(event) => setColors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, name: event.target.value } : item))} maxLength={80} placeholder={t("Color name") as string} className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-violet-500" /></label>
-                                            <label className="block"><span className="mb-1 block text-[11px] font-medium text-slate-400">{t("Color SKU")}</span><input aria-label={t("Color SKU")} value={color.sku ?? ""} onChange={(event) => setColors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, sku: event.target.value || null } : item))} maxLength={120} placeholder={t("SKU (optional)") as string} className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-violet-500" /></label>
-                                            <label className="block"><span className="mb-1 block text-[11px] font-medium text-slate-400">{t("Selling price")} ({currencyCode})</span><input aria-label={t("Color price")} type="number" min="0" step="0.01" value={color.price} onChange={(event) => setColors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, price: Math.max(0, Number(event.target.value) || 0) } : item))} className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-violet-500" /></label>
-                                            <label className="block"><span className="mb-1 block text-[11px] font-medium text-slate-400">{t("Unit cost")} ({currencyCode})</span><input aria-label={t("Color unit cost")} type="number" min="0" step="0.01" value={color.unitCost ?? ""} onChange={(event) => setColors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, unitCost: event.target.value === "" ? null : Math.max(0, Number(event.target.value) || 0) } : item))} placeholder="0.00" className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-violet-500" /></label>
-                                            <label className="block"><span className="mb-1 block text-[11px] font-medium text-slate-400">{t("Stock quantity")}</span><input aria-label={t("Color stock")} type="number" min="0" step="1" value={color.stockQuantity} onChange={(event) => setColors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, stockQuantity: Math.max(0, Math.floor(Number(event.target.value) || 0)) } : item))} className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-violet-500" /></label>
-                                            <button type="button" onClick={() => setColors((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="rounded-lg p-2 text-slate-400 hover:bg-rose-500/10 hover:text-rose-300" aria-label={t("Remove color")}><Trash2 size={16} /></button>
+                                            <label className="block"><span className="mb-1 block text-[11px] font-medium text-slate-400">Color name</span><input value={color.name} onChange={(event) => setColors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, name: event.target.value } : item))} maxLength={80} placeholder={"Color name" as string} className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-violet-500" /></label>
+                                            <label className="block"><span className="mb-1 block text-[11px] font-medium text-slate-400">Color SKU</span><input aria-label="Color SKU" value={color.sku ?? ""} onChange={(event) => setColors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, sku: event.target.value || null } : item))} maxLength={120} placeholder={"SKU (optional)" as string} className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-violet-500" /></label>
+                                            <label className="block"><span className="mb-1 block text-[11px] font-medium text-slate-400">Selling price ({currencyCode})</span><input aria-label="Color price" type="number" min="0" step="0.01" value={color.price} onChange={(event) => setColors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, price: Math.max(0, Number(event.target.value) || 0) } : item))} className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-violet-500" /></label>
+                                            <label className="block"><span className="mb-1 block text-[11px] font-medium text-slate-400">Unit cost ({currencyCode})</span><input aria-label="Color unit cost" type="number" min="0" step="0.01" value={color.unitCost ?? ""} onChange={(event) => setColors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, unitCost: event.target.value === "" ? null : Math.max(0, Number(event.target.value) || 0) } : item))} placeholder="0.00" className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-violet-500" /></label>
+                                            <label className="block"><span className="mb-1 block text-[11px] font-medium text-slate-400">Stock quantity</span><input aria-label="Color stock" type="number" min="0" step="1" value={color.stockQuantity} onChange={(event) => setColors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, stockQuantity: Math.max(0, Math.floor(Number(event.target.value) || 0)) } : item))} className="h-10 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-sm text-white outline-none focus:border-violet-500" /></label>
+                                            <button type="button" onClick={() => setColors((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="rounded-lg p-2 text-slate-400 hover:bg-rose-500/10 hover:text-rose-300" aria-label="Remove color"><Trash2 size={16} /></button>
                                         </div>
                                         {variantImages.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{variantImages.map((image) => <button key={image.url} type="button" onClick={() => toggleVariantImage(index, image.url)} className={["relative h-14 w-14 overflow-hidden rounded-lg border", (color.imageUrls ?? []).includes(image.url) ? "border-violet-400 ring-2 ring-violet-500/30" : "border-slate-700 opacity-65"].join(" ")} title={image.label}><img src={image.previewUrl} alt={image.label} className="h-full w-full object-cover" /></button>)}</div>}
-                                        <p className="mt-2 text-[11px] text-slate-500">{t("Select all images that belong to this color. The first selected image is used in the cart and order snapshot.")}</p>
+                                        <p className="mt-2 text-[11px] text-slate-500">Select all images that belong to this color. The first selected image is used in the cart and order snapshot.</p>
                                     </div>
                                 ))}
                             </div>
@@ -1482,18 +1475,18 @@ export default function ProductFormModal({
                         <section className="rounded-2xl border border-slate-800 bg-slate-950/40 p-4 sm:p-5">
                             <div>
                                 <h3 className="text-sm font-semibold text-white">
-                                    {t("Shipping details")}
+                                    Shipping details
                                 </h3>
 
                                 <p className="mt-1 text-xs leading-5 text-slate-500">
-                                    {t("Used to calculate delivery prices and handling requirements.")}
+                                    Used to calculate delivery prices and handling requirements.
                                 </p>
                             </div>
 
                             <div className="mt-5 grid gap-4 sm:grid-cols-3">
                                 <label className="block">
                                     <span className="text-xs font-medium text-slate-400">
-                                        {t("Width (cm)")}
+                                        Width (cm)
                                     </span>
 
                                     <input
@@ -1510,7 +1503,7 @@ export default function ProductFormModal({
 
                                 <label className="block">
                                     <span className="text-xs font-medium text-slate-400">
-                                        {t("Height (cm)")}
+                                        Height (cm)
                                     </span>
 
                                     <input
@@ -1527,7 +1520,7 @@ export default function ProductFormModal({
 
                                 <label className="block">
                                     <span className="text-xs font-medium text-slate-400">
-                                        {t("Length (cm)")}
+                                        Length (cm)
                                     </span>
 
                                     <input
@@ -1546,20 +1539,20 @@ export default function ProductFormModal({
                             <div className="mt-4 grid gap-3 md:grid-cols-3">
                                 {[
                                     {
-                                        label: t("Fragile"),
-                                        description: t("Requires careful handling during delivery."),
+                                        label: "Fragile",
+                                        description: "Requires careful handling during delivery.",
                                         checked: fragile,
                                         onChange: setFragile,
                                     },
                                     {
-                                        label: t("Allow inspection"),
-                                        description: t("The customer may inspect it before accepting delivery."),
+                                        label: "Allow inspection",
+                                        description: "The customer may inspect it before accepting delivery.",
                                         checked: allowInspection,
                                         onChange: setAllowInspection,
                                     },
                                     {
-                                        label: t("Allow testing"),
-                                        description: t("The customer may test it before accepting delivery."),
+                                        label: "Allow testing",
+                                        description: "The customer may test it before accepting delivery.",
                                         checked: allowTesting,
                                         onChange: setAllowTesting,
                                     },
@@ -1605,23 +1598,23 @@ export default function ProductFormModal({
                         ) : (
                             <section className="rounded-2xl border border-violet-500/20 bg-violet-500/5 p-4 sm:p-5">
                                 <div>
-                                    <h3 className="text-sm font-semibold text-white">{t("Digital inventory")}</h3>
+                                    <h3 className="text-sm font-semibold text-white">Digital inventory</h3>
                                     <p className="mt-1 text-xs leading-5 text-slate-500">
-                                        {t("Stock is calculated automatically from unused codes. Codes are encrypted and only revealed after payment is confirmed.")}
+                                        Stock is calculated automatically from unused codes. Codes are encrypted and only revealed after payment is confirmed.
                                     </p>
                                 </div>
                                 {mode === "edit" && product && (
                                     <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                                        <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3"><span className="text-xs text-slate-500">{t("Available")}</span><strong className="mt-1 block text-white">{product.digitalAvailableCodeCount ?? product.stockQuantity}</strong></div>
-                                        <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3"><span className="text-xs text-slate-500">{t("Reserved")}</span><strong className="mt-1 block text-white">{product.digitalReservedCodeCount ?? 0}</strong></div>
-                                        <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3"><span className="text-xs text-slate-500">{t("Delivered")}</span><strong className="mt-1 block text-white">{product.digitalDeliveredCodeCount ?? 0}</strong></div>
-                                        <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3"><span className="text-xs text-slate-500">{t("Revoked")}</span><strong className="mt-1 block text-white">{product.digitalRevokedCodeCount ?? 0}</strong></div>
+                                        <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3"><span className="text-xs text-slate-500">Available</span><strong className="mt-1 block text-white">{product.digitalAvailableCodeCount ?? product.stockQuantity}</strong></div>
+                                        <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3"><span className="text-xs text-slate-500">Reserved</span><strong className="mt-1 block text-white">{product.digitalReservedCodeCount ?? 0}</strong></div>
+                                        <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3"><span className="text-xs text-slate-500">Delivered</span><strong className="mt-1 block text-white">{product.digitalDeliveredCodeCount ?? 0}</strong></div>
+                                        <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3"><span className="text-xs text-slate-500">Revoked</span><strong className="mt-1 block text-white">{product.digitalRevokedCodeCount ?? 0}</strong></div>
                                     </div>
                                 )}
                                 <label className="mt-5 block">
                                     <div className="flex items-center justify-between gap-3">
-                                        <span className="text-sm font-medium text-slate-300">{mode === "create" ? t("Codes / keys") : t("Add more codes / keys")}</span>
-                                        <span className="text-xs text-slate-500">{digitalCodesText.split(/\r?\n/).map((code) => code.trim()).filter(Boolean).length} {t("codes")}</span>
+                                        <span className="text-sm font-medium text-slate-300">{mode === "create" ? "Codes / keys" : "Add more codes / keys"}</span>
+                                        <span className="text-xs text-slate-500">{digitalCodesText.split(/\r?\n/).map((code) => code.trim()).filter(Boolean).length} codes</span>
                                     </div>
                                     <textarea
                                         value={digitalCodesText}
@@ -1629,17 +1622,17 @@ export default function ProductFormModal({
                                         rows={7}
                                         spellCheck={false}
                                         autoComplete="off"
-                                        placeholder={t("Paste one code per line")}
+                                        placeholder="Paste one code per line"
                                         className="mt-2 w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 font-mono text-sm text-white outline-none placeholder:font-sans placeholder:text-slate-600 focus:border-violet-500"
                                     />
-                                    <p className="mt-2 text-xs leading-5 text-slate-500">{t("Duplicate codes are rejected. Existing codes are never shown in full again.")}</p>
+                                    <p className="mt-2 text-xs leading-5 text-slate-500">Duplicate codes are rejected. Existing codes are never shown in full again.</p>
                                 </label>
                                 {mode === "edit" && (
                                     <label className="mt-4 flex cursor-pointer items-start justify-between gap-4 rounded-xl border border-amber-400/30 bg-amber-400/5 p-4 transition hover:border-amber-300/50">
                                         <div>
-                                            <span className="text-sm font-semibold text-amber-100">{t("Replace remaining unused codes")}</span>
+                                            <span className="text-sm font-semibold text-amber-100">Replace remaining unused codes</span>
                                             <p className="mt-1 text-xs leading-5 text-amber-100/60">
-                                                {t("This permanently removes only unused codes, then adds the codes above. Reserved and delivered codes stay protected.")}
+                                                This permanently removes only unused codes, then adds the codes above. Reserved and delivered codes stay protected.
                                             </p>
                                         </div>
                                         <input
@@ -1652,7 +1645,7 @@ export default function ProductFormModal({
                                 )}
                                 <label className="mt-5 block">
                                     <div className="flex justify-between gap-3">
-                                        <span className="text-sm font-medium text-slate-300">{t("Customer instructions")}</span>
+                                        <span className="text-sm font-medium text-slate-300">Customer instructions</span>
                                         <span className="text-xs text-slate-600">{digitalInstructions.length}/4000</span>
                                     </div>
                                     <textarea
@@ -1660,7 +1653,7 @@ export default function ProductFormModal({
                                         onChange={(event) => setDigitalInstructions(event.target.value)}
                                         maxLength={4000}
                                         rows={5}
-                                        placeholder={t("Explain how to redeem the code, region restrictions, or other instructions.")}
+                                        placeholder="Explain how to redeem the code, region restrictions, or other instructions."
                                         className="mt-2 w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-violet-500"
                                     />
                                 </label>

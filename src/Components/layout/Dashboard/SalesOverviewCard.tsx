@@ -12,10 +12,6 @@ import {
 } from "react";
 
 import {
-    useI18n,
-} from "../../../i18n/I18nProvider";
-
-import {
     type DailyPerformancePoint,
 } from "../../../services/dashboardApi";
 
@@ -63,9 +59,6 @@ export default function SalesOverviewCard({
     days,
     data,
 }: SalesOverviewCardProps) {
-    const {
-        t,
-    } = useI18n();
     const gradientId = useId().replaceAll(":", "");
     const [mode, setMode] =
         useState<PerformanceMode>("revenue");
@@ -87,7 +80,7 @@ export default function SalesOverviewCard({
 
     const modeConfiguration = {
         revenue: {
-            label: t("Revenue"),
+            label: "Revenue",
             icon: WalletCards,
             value: (point: DailyPerformancePoint) =>
                 point.revenue,
@@ -95,15 +88,15 @@ export default function SalesOverviewCard({
                 money(value, currencyCode, compact),
         },
         orders: {
-            label: t("Orders"),
+            label: "Orders",
             icon: ShoppingBag,
             value: (point: DailyPerformancePoint) =>
                 point.orderCount,
             format: (value: number) =>
-                Math.round(value).toLocaleString(),
+                Math.round(value).toLocaleString("en-US"),
         },
         profit: {
-            label: t("Gross profit"),
+            label: "Gross profit",
             icon: TrendingUp,
             value: (point: DailyPerformancePoint) =>
                 point.grossProfit,
@@ -179,14 +172,14 @@ export default function SalesOverviewCard({
                 <div>
                     <div className="flex items-center gap-2">
                         <h2 className="font-semibold text-white">
-                            {t("Sales performance")}
+                            Sales performance
                         </h2>
                         <span className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                            {days} {t("days")}
+                            {days} days
                         </span>
                     </div>
                     <p className="mt-1 text-sm text-slate-500">
-                        {t("Compare revenue, orders and gross profit over time.")}
+                        Compare revenue, orders and gross profit over time.
                     </p>
                 </div>
 
@@ -224,7 +217,7 @@ export default function SalesOverviewCard({
             <div className="grid gap-3 px-5 pt-5 sm:grid-cols-2 sm:px-6">
                 <div>
                     <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600">
-                        {t("Period total")}
+                        Period total
                     </p>
                     <p className="mt-1 text-2xl font-bold text-white">
                         {configuration.format(total)}
@@ -232,7 +225,7 @@ export default function SalesOverviewCard({
                 </div>
                 <div className="rounded-xl border border-slate-800 bg-slate-950/35 px-4 py-3 sm:text-end">
                     <p className="text-xs text-slate-500">
-                        {t("Daily average")}
+                        Daily average
                     </p>
                     <p className="mt-1 inline-flex items-center gap-2 text-sm font-semibold text-slate-200">
                         <ActiveIcon size={15} className="text-violet-300" />
@@ -247,7 +240,7 @@ export default function SalesOverviewCard({
                     className="h-[280px] w-full"
                     preserveAspectRatio="none"
                     role="img"
-                    aria-label={t("Dashboard performance chart")}
+                    aria-label="Dashboard performance chart"
                     onMouseLeave={() => setActiveIndex(null)}
                 >
                     <defs>
@@ -402,7 +395,7 @@ export default function SalesOverviewCard({
                                 className="mx-auto text-slate-700"
                             />
                             <p className="mt-2 text-sm font-medium text-slate-500">
-                                {t("No activity in this period")}
+                                No activity in this period
                             </p>
                         </div>
                     </div>
