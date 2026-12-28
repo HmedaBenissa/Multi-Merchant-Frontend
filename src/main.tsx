@@ -89,6 +89,13 @@ const StorefrontPage = lazy(() => import("./pages/StorefrontPage"));
 const StorefrontSetupPage = lazy(() => import("./pages/StorefrontSetupPage"));
 const StorefrontPreviewPage = lazy(() => import("./pages/StorefrontPreviewPage"));
 const StorefrontCustomizePage = lazy(() => import("./pages/StorefrontCustomizePage"));
+function CheckoutReturn() {
+    const slug = sessionStorage.getItem("return-shop");
+    return slug && /^[a-z0-9-]{2,64}$/.test(slug)
+        ? <Navigate to={`/store/${slug}/checkout`} replace />
+        : <p dir="ltr">Return to the original browser tab to check your payment.</p>;
+}
+
 const PublicStorefrontPage = lazy(() => import("./pages/PublicStorefrontPage"));
 const CustomersPage = lazy(() => import("./pages/CustomersPage"));
 const LandingPage = lazy(() => import("./pages/LandingPage"));
@@ -97,7 +104,8 @@ const SupportPage = lazy(() => import("./pages/SupportPage"));
 const publishableKey =
     import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
-if (!publishableKey) {
+const serviceStore = import.meta.env.VITE_SERVICE_STORE === "true";
+if (!serviceStore && !publishableKey) {
     throw new Error(
         "Missing VITE_CLERK_PUBLISHABLE_KEY",
     );
@@ -616,7 +624,11 @@ createRoot(
             <I18nProvider>
                 <BrowserRouter>
                     <Suspense fallback={<LoadingPage />}>
-                        <RootLayout />
+                        {serviceStore ? <Routes>
+                            <Route path="/store/:merchantSlug/*" element={<PublicStorefrontPage />} />
+                            <Route path="/checkout/return" element={<CheckoutReturn />} />
+                            <Route path="*" element={<Navigate to="/store/demo" replace />} />
+                        </Routes> : <RootLayout />}
                     </Suspense>
                     <GlobalFeedback />
                 </BrowserRouter>

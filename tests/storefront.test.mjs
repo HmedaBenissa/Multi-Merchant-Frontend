@@ -207,3 +207,14 @@ test("double clicks on one payment share a key while other merchants remain isol
     assert.equal(sameShop[0][1], sameShop[1][1]);
     assert.equal(new Set(keys.map(([, key]) => key)).size, 2);
 });
+
+test("checkout keeps a separate status token and a stable retry key", async () => {
+    const { startAttempt, checkoutLink } = await load("storefront/checkoutAttempt.ts");
+    const first = startAttempt("a", null);
+    assert.notEqual(first.key, first.token);
+    assert.deepEqual(startAttempt("a", first), first);
+    assert.throws(() => startAttempt("b", first));
+    assert.notEqual(startAttempt("a", null).key, first.key);
+    assert.equal(checkoutLink("https://checkout.stripe.com.example.org"), null);
+    assert.equal(checkoutLink("https://checkout.stripe.com/pay/test"), "https://checkout.stripe.com/pay/test");
+});
