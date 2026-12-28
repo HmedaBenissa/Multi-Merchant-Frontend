@@ -11,11 +11,12 @@ const CART_STORAGE_PREFIX =
     "storefront-cart";
 
 function canUseLocalStorage(): boolean {
-    return (
-        typeof window !== "undefined" &&
-        typeof window.localStorage !==
-            "undefined"
-    );
+    try {
+        return typeof window !== "undefined" && window.localStorage != null;
+    } catch {
+        // Accessing the property itself can throw in privacy-restricted contexts.
+        return false;
+    }
 }
 
 export function normalizeMerchantSlug(

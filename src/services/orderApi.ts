@@ -1,3 +1,4 @@
+import { paymentRequest } from "./paymentRequest";
 import {
     authenticatedBlobRequest,
     authenticatedRequest,
@@ -149,7 +150,7 @@ export async function updateOrderStatus(getToken: GetTokenFunction, merchantId: 
 }
 
 export async function updatePaymentStatus(getToken: GetTokenFunction, merchantId: number, orderId: number, paymentStatus: PaymentStatus): Promise<Order> {
-    return authenticatedRequest<Order>(getToken, `/api/v1/merchants/${merchantId}/orders/${orderId}/payment-status`, { method: "PATCH", body: JSON.stringify({ paymentStatus }) });
+    return paymentRequest<Order>(getToken, `/api/v1/merchants/${merchantId}/orders/${orderId}/payment-status`, { method: "PATCH", body: JSON.stringify({ paymentStatus }) });
 }
 
 export async function cancelOrder(getToken: GetTokenFunction, merchantId: number, orderId: number): Promise<Order> {
@@ -205,7 +206,7 @@ export async function approveBankTransferPayment(
     merchantId: number,
     orderId: number,
 ): Promise<Order> {
-    return authenticatedRequest<Order>(
+    return paymentRequest<Order>(
         getToken,
         `/api/v1/merchants/${merchantId}/orders/${orderId}/payment/approve`,
         { method: "POST" },
@@ -217,7 +218,7 @@ export async function rejectBankTransferPayment(
     merchantId: number,
     orderId: number,
 ): Promise<Order> {
-    return authenticatedRequest<Order>(
+    return paymentRequest<Order>(
         getToken,
         `/api/v1/merchants/${merchantId}/orders/${orderId}/payment/reject`,
         { method: "POST" },
