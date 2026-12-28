@@ -107,10 +107,11 @@ export default function ServiceCheckout() {
             : <form onSubmit={submit} className="grid gap-4">
                 {cartItems.map(item => <p key={item.product.id}>{item.quantity} × {item.product.name}</p>)}
                 <p className="font-semibold">Products · {cartSubtotal.toFixed(2)} {currency}</p>
-                <p className="text-sm">Delivery is arranged separately. No real payment or shipment.</p>
+                <p className="text-sm">Delivery is arranged separately. Test checkout only.</p>
                 {["name", "phone", "city", "area", "address"].map(field =>
                     <label className="grid gap-1 capitalize" key={field}>{field}
-                        <input required name={field} maxLength={100} pattern=".*\S.*" autoComplete="off"
+                        <input required name={field} maxLength={100} pattern={field === "phone" ? "[+][1-9][0-9]{7,14}" : ".*\\S.*"}
+                            placeholder={field === "phone" ? "+12025550123" : undefined} autoComplete="off"
                             className="rounded-lg border border-slate-300 p-3" />
                     </label>)}
                 <button className={button} disabled={busy}>Place test order</button>
