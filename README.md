@@ -4,7 +4,20 @@ A React storefront and merchant dashboard for independent online shops. Each sho
 
 [Backend repository](https://github.com/Multi-Merchant-Platform/Multi-Murchant-Backend) · [CI workflow](.github/workflows/frontend.yml)
 
-## Run locally
+## Checkout with the seven Java services
+
+The [backend Compose stack](https://github.com/Multi-Merchant-Platform/Multi-Murchant-Backend)
+builds this storefront with `Storefront.Dockerfile`. The two seeded shops share the same checkout flow.
+The public shop reuses the storefront renderer and cart. It reads products and stock from Catalog,
+submits orders through Orders and polls the saved operation after a timeout or Stripe redirect.
+Use fictional delivery details. The demo supports physical products without variants.
+
+This build sets `VITE_SERVICE_STORE=true` and proxies only the public storefront API through
+`/gateway`. It needs no Clerk key, operator token or Stripe secret in the browser.
+The dashboard, domain-based shops, custom themes, EzonePay screens and merchant settings
+below still target the original API. They are outside the service build.
+
+## Run the original dashboard and storefront locally
 
 Use Node.js 24 and npm. Start the Spring API and allow the Vite development server’s origin in its CORS configuration.
 

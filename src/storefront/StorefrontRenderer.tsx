@@ -1,3 +1,4 @@
+import ServiceCheckout from "./ServiceCheckout";
 import type {
     MouseEvent,
     ReactNode,
@@ -347,7 +348,9 @@ export default function StorefrontRenderer({
                 )}
 
                 {currentPage === "checkout" && (
-                    <CheckoutPageView />
+                    import.meta.env.VITE_SERVICE_STORE === "true"
+                        ? <ServiceCheckout />
+                        : <CheckoutPageView />
                 )}
 
                 {currentPage === "success" && (
